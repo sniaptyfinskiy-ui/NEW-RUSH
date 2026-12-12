@@ -17,8 +17,8 @@ namespace NeonRush.Systems
 
         private void Update()
         {
-            if (racer == null || !IsRacing) return;
-            if (Time.time - startTime <= 45f) return;
+            if (!IsRacing) return;
+            if (racer != null && Time.time - startTime <= 45f) return;
             Status = EventName + "  ЗАЕЗД НЕ ЗАВЕРШЁН";
             StatusUntil = Time.unscaledTime + 6f;
             racer = null;
