@@ -11,10 +11,10 @@ Implemented in source:
 - Runtime scene bootstrap and procedural city generation.
 - Road grid, crosswalks, sidewalks, street furniture, buildings and placeholder interiors.
 - Enterable buildings, persistent home ownership and purchase prompts.
-- Starter vehicle plus compact, sport and off-road vehicle profiles.
+- Six vehicle profiles: starter sedan, compact hatchback, sport coupe, off-road SUV, muscle GT and rally wagon.
 - WheelCollider vehicle controller, automatic reverse selection, drivetrain profiles, braking and tire grip.
 - Wet-weather tire grip, rain particles, day/night lighting and fog.
-- Procedural engine audio, automatic headlights, brake lights and reverse lights.
+- Procedural engine audio, automatic headlights, brake lights, reverse lights and steering-based turn indicators.
 - Vehicle fuel, refueling station, damage response and repair garage.
 - Player movement, vehicle entry/exit, touch controls and keyboard fallback.
 - First-person, chase and photo camera modes with screenshot capture.
