@@ -30,6 +30,8 @@ namespace NeonRush.Player
 
             float x = Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.01f ? Input.GetAxisRaw("Horizontal") : MobileInput.Steer;
             float z = Input.GetAxisRaw("Vertical");
+            if (Mathf.Abs(z) < 0.01f)
+                z = MobileInput.Throttle > 0.1f ? 1f : (MobileInput.Brake > 0.1f ? -1f : 0f);
             Vector3 direction = new Vector3(x, 0f, z);
             if (direction.sqrMagnitude > 1f) direction.Normalize();
             Vector3 move = transform.TransformDirection(direction) * MoveSpeed;
