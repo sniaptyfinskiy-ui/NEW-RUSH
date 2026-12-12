@@ -49,6 +49,8 @@ namespace NeonRush.World
 
             BuildParkingLot(new Vector3(-BlockSize * 2f, 0f, 0f));
             BuildWaterfront(new Vector3(0f, 0f, cityRadius * 0.78f));
+            BuildDriftArena();
+            BuildDragStrip();
         }
 
         private void InitializeMaterials()
@@ -348,6 +350,60 @@ namespace NeonRush.World
             serviceBody.isKinematic = true;
             serviceBody.useGravity = false;
             serviceZone.AddComponent<GarageServicePoint>();
+        }
+
+        private void BuildDriftArena()
+        {
+            CreateCube("DriftArenaAccess", transform, new Vector3(0f, 0.02f, -60f),
+                new Vector3(RoadWidth, 0.12f, 38f), asphalt, false);
+            CreateCube("DriftArena", transform, new Vector3(0f, 0.04f, -82f),
+                new Vector3(68f, 0.12f, 28f), asphalt, false);
+            for (int i = -3; i <= 3; i++)
+            {
+                CreateCube("DriftArenaMarking", transform, new Vector3(i * 8f, 0.11f, -82f),
+                    new Vector3(0.08f, 0.02f, 22f), roadLine, false);
+            }
+
+            GameObject trigger = new GameObject("DriftEventZone");
+            trigger.transform.SetParent(transform, false);
+            trigger.transform.localPosition = new Vector3(0f, 2f, -82f);
+            BoxCollider collider = trigger.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
+            collider.size = new Vector3(68f, 4f, 28f);
+            Rigidbody body = trigger.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            trigger.AddComponent<DriftEventZone>();
+        }
+
+        private void BuildDragStrip()
+        {
+            CreateCube("DragStripAccess", transform, new Vector3(63f, 0.02f, 0f),
+                new Vector3(42f, 0.12f, RoadWidth), asphalt, false);
+            CreateCube("DragStrip", transform, new Vector3(84f, 0.04f, 0f),
+                new Vector3(18f, 0.12f, 82f), asphalt, false);
+            for (int i = -4; i <= 4; i++)
+            {
+                CreateCube("DragStripLine", transform, new Vector3(84f + i * 1.8f, 0.11f, 0f),
+                    new Vector3(0.07f, 0.02f, 78f), roadLine, false);
+            }
+
+            CreateEventTrigger("DragRaceStart", new Vector3(84f, 2f, -35f), new Vector3(18f, 4f, 3f)).AddComponent<DragRaceEvent>();
+            CreateEventTrigger("DragRaceFinish", new Vector3(84f, 2f, 35f), new Vector3(18f, 4f, 3f)).AddComponent<DragRaceFinish>();
+        }
+
+        private GameObject CreateEventTrigger(string name, Vector3 position, Vector3 size)
+        {
+            GameObject trigger = new GameObject(name);
+            trigger.transform.SetParent(transform, false);
+            trigger.transform.localPosition = position;
+            BoxCollider collider = trigger.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
+            collider.size = size;
+            Rigidbody body = trigger.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            return trigger;
         }
 
         private void BuildWaterfront(Vector3 center)
