@@ -25,7 +25,7 @@ namespace NeonRush.Editor
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.neonrush.openworld");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
-            PlayerSettings.Android.minSdkVersion = Android最低Sdk();
+            PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
             PlayerSettings.SetScriptingBackend(BuildTargetGroup.Android, ScriptingImplementation.IL2CPP);
 
             const string scenePath = "Assets/Scenes/Main.unity";
@@ -43,11 +43,6 @@ namespace NeonRush.Editor
             };
             AssetDatabase.SaveAssets();
             Debug.Log("NEON RUSH project setup completed. Build target: Android ARM64.");
-        }
-
-        private static AndroidSdkVersions Android最低Sdk()
-        {
-            return AndroidSdkVersions.AndroidApiLevel26;
         }
     }
 }
