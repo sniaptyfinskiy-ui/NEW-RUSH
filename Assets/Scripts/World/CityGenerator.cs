@@ -48,6 +48,7 @@ namespace NeonRush.World
             }
 
             BuildParkingLot(new Vector3(-BlockSize * 2f, 0f, 0f));
+            BuildFuelStation(new Vector3(-BlockSize * 2f, 0f, -BlockSize));
             BuildWaterfront(new Vector3(0f, 0f, cityRadius * 0.78f));
             BuildDriftArena();
             BuildDragStrip();
@@ -353,6 +354,40 @@ namespace NeonRush.World
             serviceBody.isKinematic = true;
             serviceBody.useGravity = false;
             serviceZone.AddComponent<GarageServicePoint>();
+        }
+
+        private void BuildFuelStation(Vector3 center)
+        {
+            CreateCube("FuelStationAccess", transform, center + new Vector3(0f, 0.02f, BlockSize * 0.5f),
+                new Vector3(12f, 0.12f, BlockSize), asphalt, false);
+            CreateCube("FuelStationLot", transform, center + new Vector3(0f, 0.04f, 0f),
+                new Vector3(24f, 0.12f, 18f), asphalt, false);
+            CreateCube("FuelStationCanopy", transform, center + new Vector3(0f, 4.1f, 0f),
+                new Vector3(18f, 0.35f, 12f), facadeB, false);
+            for (int side = -1; side <= 1; side += 2)
+            for (int end = -1; end <= 1; end += 2)
+            {
+                CreateCube("FuelCanopySupport", transform, center + new Vector3(side * 8f, 2.0f, end * 5f),
+                    new Vector3(0.35f, 4f, 0.35f), lampMaterial, false);
+            }
+            for (int pump = -1; pump <= 1; pump++)
+            {
+                CreateCube("FuelPump", transform, center + new Vector3(pump * 5.2f, 1.0f, -1.5f),
+                    new Vector3(0.8f, 2f, 0.8f), facadeC, false);
+                CreateCube("FuelPumpScreen", transform, center + new Vector3(pump * 5.2f, 1.65f, -1.92f),
+                    new Vector3(0.48f, 0.32f, 0.08f), glass, false);
+            }
+
+            GameObject trigger = new GameObject("FuelStationServiceZone");
+            trigger.transform.SetParent(transform, false);
+            trigger.transform.localPosition = center + new Vector3(0f, 2f, 0f);
+            BoxCollider collider = trigger.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
+            collider.size = new Vector3(24f, 4f, 18f);
+            Rigidbody body = trigger.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            trigger.AddComponent<FuelStation>();
         }
 
         private void BuildDriftArena()
