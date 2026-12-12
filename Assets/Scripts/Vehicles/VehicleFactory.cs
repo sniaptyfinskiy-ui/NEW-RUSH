@@ -4,7 +4,73 @@ namespace NeonRush.Vehicles
 {
     public static class VehicleFactory
     {
-        public static VehicleController CreateStarterCar(Vector3 position)
+        public static VehicleController CreateStarterCar(Vector3 position) => CreateVehicle("starter_sedan", position);
+
+        public static VehicleController CreateVehicle(string vehicleId, Vector3 position)
+        {
+            VehicleDefinition profile = VehicleCatalog.Get(vehicleId);
+            VehicleController vehicle = CreateBaseCar(position);
+            vehicle.name = profile.DisplayName;
+            vehicle.EngineTorque = profile.EngineTorque;
+            vehicle.Body.mass = profile.Mass;
+            vehicle.FrontWheelDrive = profile.FrontWheelDrive;
+            vehicle.AllWheelDrive = profile.AllWheelDrive;
+
+            Transform body = vehicle.transform.Find("LowerBody");
+            if (body != null) body.localScale = new Vector3(profile.BodyWidth, body.localScale.y, profile.BodyLength);
+            Transform roof = vehicle.transform.Find("Roof");
+            if (roof != null)
+            {
+                roof.localPosition = new Vector3(0f, profile.RoofHeight, -0.13f);
+                roof.localScale = new Vector3(profile.BodyWidth * 0.78f, 0.16f, profile.BodyLength * 0.41f);
+            }
+            Material profilePaint = MakeMaterial(profile.Paint, 0.72f, 0.48f);
+            foreach (Renderer renderer in vehicle.GetComponentsInChildren<Renderer>())
+            {
+                string partName = renderer.gameObject.name;
+                if (partName.Contains("Body") || partName.Contains("Hood") || partName.Contains("Deck") ||
+                    partName.Contains("Roof") || partName.Contains("Pillar"))
+                    renderer.sharedMaterial = profilePaint;
+            }
+
+            for (int i = 0; i < vehicle.Wheels.Length; i++)
+            {
+                if (vehicle.Wheels[i] == null) continue;
+                vehicle.Wheels[i].radius = profile.WheelRadius;
+                Vector3 point = vehicle.Wheels[i].transform.localPosition;
+                point.x = i % 2 == 0 ? -profile.BodyWidth * 0.49f : profile.BodyWidth * 0.49f;
+                point.y = profile.WheelRadius + 0.02f;
+                point.z = i < 2 ? profile.BodyLength * 0.31f : -profile.BodyLength * 0.31f;
+                vehicle.Wheels[i].transform.localPosition = point;
+                if (i < vehicle.WheelVisuals.Length && vehicle.WheelVisuals[i] != null)
+                {
+                    vehicle.WheelVisuals[i].localPosition = point;
+                    vehicle.WheelVisuals[i].localScale = new Vector3(profile.WheelRadius, 0.145f, profile.WheelRadius);
+                }
+            }
+
+            vehicle.RefreshWheelSetup();
+            AddProfileDetails(vehicle.transform, profile);
+            return vehicle;
+        }
+
+        private static void AddProfileDetails(Transform root, VehicleDefinition profile)
+        {
+            if (profile.Id == "offroad_suv")
+            {
+                AddPart(root, "RoofRack", new Vector3(0f, profile.RoofHeight + 0.13f, -0.1f),
+                    new Vector3(1.45f, 0.08f, 1.7f), MakeMaterial(new Color(0.035f, 0.04f, 0.045f), 0.5f, 0.3f));
+                AddPart(root, "FrontBullBar", new Vector3(0f, 0.52f, profile.BodyLength * 0.5f),
+                    new Vector3(1.85f, 0.12f, 0.18f), MakeMaterial(new Color(0.22f, 0.24f, 0.25f), 0.85f, 0.5f));
+            }
+            else if (profile.Id == "sport_coupe")
+            {
+                AddPart(root, "RearSpoiler", new Vector3(0f, 1.25f, -profile.BodyLength * 0.48f),
+                    new Vector3(1.5f, 0.08f, 0.22f), MakeMaterial(new Color(0.035f, 0.04f, 0.05f), 0.5f, 0.35f));
+            }
+        }
+
+        private static VehicleController CreateBaseCar(Vector3 position)
         {
             GameObject root = new GameObject("NR_Starter_Sedan");
             root.transform.position = position;
