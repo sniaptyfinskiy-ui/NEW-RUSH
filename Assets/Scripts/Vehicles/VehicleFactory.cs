@@ -174,6 +174,7 @@ namespace NeonRush.Vehicles
 
             controller.RefreshWheelSetup();
             root.AddComponent<EngineAudioController>();
+            root.AddComponent<VehicleLightsController>();
             return controller;
         }
 
