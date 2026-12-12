@@ -26,6 +26,11 @@ namespace NeonRush.UI
         private GameObject pausePanel;
         private GameObject mapPanel;
         private GameObject garagePanel;
+        private GameObject tuningPanel;
+        private Text engineUpgradeText;
+        private Text tireUpgradeText;
+        private Text suspensionUpgradeText;
+        private Text paintUpgradeText;
         private RectTransform mapMarker;
         private CanvasGroup drivingControls;
         private bool paused;
@@ -86,6 +91,7 @@ namespace NeonRush.UI
             BuildPausePanel(canvas.transform);
             BuildMapPanel(canvas.transform);
             BuildGaragePanel(canvas.transform);
+            BuildTuningPanel(canvas.transform);
         }
 
         private void Update()
@@ -206,7 +212,7 @@ namespace NeonRush.UI
             garagePanel = CreatePanel(parent, "GaragePanel", new Vector2(0.5f, 0.5f), new Vector2(700, 720), new Color(0.025f, 0.04f, 0.065f, 0.97f));
             MakeText(garagePanel.transform, "ГАРАЖ  /  АВТОПАРК", new Vector2(0.5f, 0.92f), new Vector2(620, 60), 30, TextAnchor.MiddleCenter);
             VehicleDefinition[] vehicles = VehicleCatalog.All;
-            float[] anchors = { 0.73f, 0.57f, 0.41f, 0.25f };
+            float[] anchors = { 0.77f, 0.62f, 0.47f, 0.32f };
             for (int i = 0; i < vehicles.Length; i++)
             {
                 VehicleDefinition definition = vehicles[i];
@@ -216,13 +222,86 @@ namespace NeonRush.UI
                 MakeActionButton(garagePanel.transform, definition.DisplayName + "  /  " + action,
                     new Vector2(0.5f, anchors[i]), () => PurchaseAndSelectVehicle(id));
             }
-            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.08f), CloseGarage);
+            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.16f), OpenTuning);
+            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.06f), CloseGarage);
             garagePanel.SetActive(false);
+        }
+
+        private void BuildTuningPanel(Transform parent)
+        {
+            tuningPanel = CreatePanel(parent, "TuningPanel", new Vector2(0.5f, 0.5f), new Vector2(700, 700), new Color(0.025f, 0.04f, 0.065f, 0.97f));
+            MakeText(tuningPanel.transform, "ТЮНИНГ АВТОМОБИЛЯ", new Vector2(0.5f, 0.91f), new Vector2(620, 60), 30, TextAnchor.MiddleCenter);
+            engineUpgradeText = MakeActionButton(tuningPanel.transform, "", new Vector2(0.5f, 0.72f), UpgradeEngine);
+            tireUpgradeText = MakeActionButton(tuningPanel.transform, "", new Vector2(0.5f, 0.55f), UpgradeTires);
+            suspensionUpgradeText = MakeActionButton(tuningPanel.transform, "", new Vector2(0.5f, 0.38f), UpgradeSuspension);
+            paintUpgradeText = MakeActionButton(tuningPanel.transform, "", new Vector2(0.5f, 0.21f), ChangePaint);
+            MakeActionButton(tuningPanel.transform, "НАЗАД", new Vector2(0.5f, 0.07f), BackFromTuning);
+            tuningPanel.SetActive(false);
+            RefreshTuningLabels();
+        }
+
+        private void RefreshTuningLabels()
+        {
+            if (engineUpgradeText != null)
+                engineUpgradeText.text = "ДВИГАТЕЛЬ  " + VehicleUpgradeService.EngineLevel + "/3  •  ₽" + VehicleUpgradeService.EngineCost.ToString("N0");
+            if (tireUpgradeText != null)
+                tireUpgradeText.text = "ШИНЫ  " + VehicleUpgradeService.TireLevel + "/3  •  ₽" + VehicleUpgradeService.TireCost.ToString("N0");
+            if (suspensionUpgradeText != null)
+                suspensionUpgradeText.text = "ПОДВЕСКА  " + VehicleUpgradeService.SuspensionLevel + "/3  •  ₽" + VehicleUpgradeService.SuspensionCost.ToString("N0");
+            if (paintUpgradeText != null)
+                paintUpgradeText.text = "ЦВЕТ КУЗОВА  •  ₽" + VehicleUpgradeService.PaintCost.ToString("N0");
+        }
+
+        private void OpenTuning()
+        {
+            garagePanel.SetActive(false);
+            tuningPanel.SetActive(true);
+            RefreshTuningLabels();
+        }
+
+        private void BackFromTuning()
+        {
+            tuningPanel.SetActive(false);
+            garagePanel.SetActive(true);
+        }
+
+        private void ApplyTuning()
+        {
+            if (VehicleSpawner.Instance != null && VehicleSpawner.Instance.Current != null)
+            {
+                VehicleUpgradeService.Apply(VehicleSpawner.Instance.Current);
+                car = VehicleSpawner.Instance.Current;
+            }
+        }
+
+        private void UpgradeEngine()
+        {
+            if (!VehicleUpgradeService.UpgradeEngine()) statusText.text = "НЕДОСТАТОЧНО СРЕДСТВ ИЛИ МАКСИМАЛЬНЫЙ УРОВЕНЬ";
+            else { ApplyTuning(); RefreshTuningLabels(); }
+        }
+
+        private void UpgradeTires()
+        {
+            if (!VehicleUpgradeService.UpgradeTires()) statusText.text = "НЕДОСТАТОЧНО СРЕДСТВ ИЛИ МАКСИМАЛЬНЫЙ УРОВЕНЬ";
+            else { ApplyTuning(); RefreshTuningLabels(); }
+        }
+
+        private void UpgradeSuspension()
+        {
+            if (!VehicleUpgradeService.UpgradeSuspension()) statusText.text = "НЕДОСТАТОЧНО СРЕДСТВ ИЛИ МАКСИМАЛЬНЫЙ УРОВЕНЬ";
+            else { ApplyTuning(); RefreshTuningLabels(); }
+        }
+
+        private void ChangePaint()
+        {
+            if (!VehicleUpgradeService.ChangePaint()) statusText.text = "НЕДОСТАТОЧНО СРЕДСТВ";
+            else { ApplyTuning(); RefreshTuningLabels(); }
         }
 
         private void OpenGarage()
         {
             pausePanel.SetActive(false);
+            tuningPanel.SetActive(false);
             garagePanel.SetActive(true);
             drivingControls.alpha = 0f;
             drivingControls.interactable = false;
@@ -233,6 +312,7 @@ namespace NeonRush.UI
         private void CloseGarage()
         {
             garagePanel.SetActive(false);
+            tuningPanel.SetActive(false);
             SetPaused(false);
         }
 
@@ -336,7 +416,7 @@ namespace NeonRush.UI
             text.raycastTarget = false;
         }
 
-        private void MakeActionButton(Transform parent, string label, Vector2 anchor, UnityEngine.Events.UnityAction action)
+        private Text MakeActionButton(Transform parent, string label, Vector2 anchor, UnityEngine.Events.UnityAction action)
         {
             GameObject go = new GameObject("Action_" + label);
             go.transform.SetParent(parent, false);
@@ -349,6 +429,7 @@ namespace NeonRush.UI
             button.onClick.AddListener(action);
             Text text = MakeText(go.transform, label, new Vector2(0.5f, 0.5f), new Vector2(400, 60), 19, TextAnchor.MiddleCenter);
             text.raycastTarget = false;
+            return text;
         }
     }
 }
