@@ -7,10 +7,13 @@ namespace NeonRush.Core
     [Serializable]
     public sealed class SaveData
     {
-        public int version = 1;
+        public int version = 2;
         public string playerName = "нона";
         public int cash = 25000;
         public Vector3 playerPosition = new Vector3(2.5f, 0f, -2f);
+        public Vector3 vehiclePosition = new Vector3(0f, 0.05f, 0f);
+        public float vehicleRotationY;
+        public bool hasVehiclePosition;
         public string selectedVehicle = "starter_sedan";
         public string[] ownedVehicles = { "starter_sedan" };
         public string[] ownedHomes = { };
@@ -71,6 +74,12 @@ namespace NeonRush.Core
                 }
 
                 if (current.version < 1) current.version = 1;
+                if (current.version < 2)
+                {
+                    if (!current.hasVehiclePosition)
+                        current.vehiclePosition = new Vector3(0f, 0.05f, 0f);
+                    current.version = 2;
+                }
                 if (current.ownedVehicles == null || current.ownedVehicles.Length == 0)
                     current.ownedVehicles = new[] { "starter_sedan" };
             }
