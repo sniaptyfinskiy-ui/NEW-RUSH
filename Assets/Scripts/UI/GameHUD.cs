@@ -365,13 +365,10 @@ namespace NeonRush.UI
 
         private void SaveGame()
         {
-            if (player != null)
-            {
-                Vector3 position = player.IsDriving && player.CurrentVehicle != null
-                    ? player.CurrentVehicle.transform.position : player.transform.position;
-                SaveSystem.Current.playerPosition = position;
-            }
-            SaveSystem.Save();
+            ProjectStatus status = FindObjectOfType<ProjectStatus>();
+            if (status != null) status.SaveCurrentState();
+            else SaveSystem.Save();
+            statusText.text = "ИГРА СОХРАНЕНА";
         }
 
         private GameObject CreatePanel(Transform parent, string name, Vector2 anchor, Vector2 size, Color color)
