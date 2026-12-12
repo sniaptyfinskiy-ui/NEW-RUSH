@@ -16,6 +16,7 @@ namespace NeonRush.UI
         private Text rpmText;
         private Text cashText;
         private Text statusText;
+        private Text wantedText;
         private VehicleController car;
         private PlayerController player;
         private GameObject pausePanel;
@@ -50,6 +51,7 @@ namespace NeonRush.UI
             rpmText = MakeText(canvas.transform, "RPM 0850", new Vector2(0.86f, 0.80f), new Vector2(220, 38), 18, TextAnchor.MiddleRight);
             cashText = MakeText(canvas.transform, "₽ 25 000", new Vector2(0.87f, 0.97f), new Vector2(260, 38), 18, TextAnchor.MiddleRight);
             statusText = MakeText(canvas.transform, "NEON RUSH  •  OFFLINE", new Vector2(0.5f, 0.97f), new Vector2(420, 38), 16, TextAnchor.MiddleCenter);
+            wantedText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.91f), new Vector2(300, 42), 22, TextAnchor.MiddleCenter);
 
             GameObject controlsRoot = new GameObject("DrivingControls");
             RectTransform controlsRect = controlsRoot.AddComponent<RectTransform>();
@@ -84,6 +86,9 @@ namespace NeonRush.UI
                 rpmText.text = "RPM " + Mathf.RoundToInt(car.EngineRPM).ToString("0000");
             }
             cashText.text = "₽ " + SaveSystem.Cash.ToString("N0");
+            int stars = WantedSystem.Instance != null ? WantedSystem.Instance.Stars : 0;
+            wantedText.text = stars > 0 ? "РОЗЫСК  " + new string('★', stars) : "";
+            wantedText.color = new Color(1f, 0.22f, 0.18f);
 
             if (MobileInput.MenuPressed)
             {
