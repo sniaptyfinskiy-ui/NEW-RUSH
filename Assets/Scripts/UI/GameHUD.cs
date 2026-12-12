@@ -115,7 +115,8 @@ namespace NeonRush.UI
             wantedText.text = stars > 0 ? "РОЗЫСК  " + new string('★', stars) : "";
             wantedText.color = new Color(1f, 0.22f, 0.18f);
             interactionText.text = player != null ? player.InteractionHint : "";
-            eventText.text = !string.IsNullOrEmpty(DriftEventZone.Status) ? DriftEventZone.Status : DragRaceEvent.Status;
+            eventText.text = !string.IsNullOrEmpty(DriftEventZone.Status) ? DriftEventZone.Status :
+                !string.IsNullOrEmpty(DragRaceEvent.Status) ? DragRaceEvent.Status : CarMeetZone.Status;
 
             if (MobileInput.MenuPressed)
             {
