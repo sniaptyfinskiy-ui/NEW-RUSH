@@ -3,7 +3,7 @@ using UnityEngine.EventSystems;
 
 namespace NeonRush.InputSystem
 {
-    public enum TouchAction { Left, Right, Throttle, Brake, Handbrake, Interact, Camera, Menu, Map }
+    public enum TouchAction { Left, Right, Throttle, Brake, Handbrake, Interact, Camera, Menu, Map, Photo }
 
     public sealed class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
     {
@@ -26,6 +26,7 @@ namespace NeonRush.InputSystem
                 case TouchAction.Camera: if (pressed) MobileInput.CameraPressed = true; break;
                 case TouchAction.Menu: if (pressed) MobileInput.MenuPressed = true; break;
                 case TouchAction.Map: if (pressed) MobileInput.MapPressed = true; break;
+                case TouchAction.Photo: if (pressed) MobileInput.PhotoPressed = true; break;
             }
         }
     }
