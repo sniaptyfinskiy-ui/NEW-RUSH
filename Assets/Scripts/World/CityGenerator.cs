@@ -1,52 +1,299 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace NeonRush.World
 {
     public sealed class CityGenerator : MonoBehaviour
     {
-        public int BlocksPerSide = 4;
+        [Header("City layout")]
+        public int BlocksPerSide = 3;
         public float BlockSize = 42f;
         public float RoadWidth = 12f;
+        public int RandomSeed = 7391;
+
+        private Material asphalt;
+        private Material sidewalk;
+        private Material roadLine;
+        private Material concrete;
+        private Material glass;
+        private Material facadeA;
+        private Material facadeB;
+        private Material facadeC;
+        private Material foliage;
+        private Material lampMaterial;
+        private Mesh cubeMesh;
 
         public void Generate()
         {
-            CreatePrimitive("CityGround", PrimitiveType.Plane, new Vector3(0f, -0.12f, 0f), new Vector3(34f, 1f, 34f), new Color(0.19f, 0.22f, 0.2f));
+            Random.InitState(RandomSeed);
+            InitializeMaterials();
+            GameObject template = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            cubeMesh = template.GetComponent<MeshFilter>().sharedMesh;
+            Destroy(template);
+
+            float cityRadius = BlocksPerSide * BlockSize * 0.5f + BlockSize;
+            CreateCube("CityBase", transform, new Vector3(0f, -0.2f, 0f), new Vector3(cityRadius * 2.2f, 0.35f, cityRadius * 2.2f), concrete, false);
+            CreateGround();
             int half = BlocksPerSide / 2;
+
             for (int x = -half; x <= half; x++)
             for (int z = -half; z <= half; z++)
             {
                 Vector3 center = new Vector3(x * BlockSize, 0f, z * BlockSize);
-                CreatePrimitive("Road_NS", PrimitiveType.Cube, new Vector3(center.x, 0.01f, center.z), new Vector3(RoadWidth, 0.08f, BlockSize), new Color(0.12f, 0.13f, 0.14f));
-                CreatePrimitive("Road_EW", PrimitiveType.Cube, new Vector3(center.x, 0.015f, center.z), new Vector3(BlockSize, 0.08f, RoadWidth), new Color(0.12f, 0.13f, 0.14f));
+                BuildRoadCross(center);
                 BuildBlock(center, x, z);
+                BuildStreetFurniture(center);
+            }
+
+            BuildParkingLot(new Vector3(-BlockSize * 0.55f, 0f, -BlockSize * 0.55f));
+            BuildWaterfront(new Vector3(0f, 0f, cityRadius * 0.78f));
+        }
+
+        private void InitializeMaterials()
+        {
+            asphalt = MakeMaterial(new Color(0.095f, 0.105f, 0.12f), 0.05f, 0.24f);
+            sidewalk = MakeMaterial(new Color(0.42f, 0.44f, 0.45f), 0.02f, 0.2f);
+            roadLine = MakeMaterial(new Color(0.84f, 0.82f, 0.7f), 0f, 0.15f);
+            concrete = MakeMaterial(new Color(0.19f, 0.22f, 0.21f), 0f, 0.12f);
+            glass = MakeMaterial(new Color(0.055f, 0.15f, 0.2f), 0.6f, 0.68f);
+            facadeA = MakeMaterial(new Color(0.48f, 0.46f, 0.42f), 0.05f, 0.22f);
+            facadeB = MakeMaterial(new Color(0.3f, 0.34f, 0.37f), 0.08f, 0.25f);
+            facadeC = MakeMaterial(new Color(0.55f, 0.52f, 0.46f), 0.04f, 0.2f);
+            foliage = MakeMaterial(new Color(0.12f, 0.28f, 0.17f), 0f, 0.1f);
+            lampMaterial = MakeMaterial(new Color(0.12f, 0.14f, 0.16f), 0.7f, 0.55f);
+        }
+
+        private void CreateGround()
+        {
+            GameObject ground = GameObject.CreatePrimitive(PrimitiveType.Plane);
+            ground.name = "CityGround";
+            ground.transform.SetParent(transform, false);
+            ground.transform.localPosition = new Vector3(0f, -0.04f, 0f);
+            ground.transform.localScale = new Vector3(BlocksPerSide * 7.2f, 1f, BlocksPerSide * 7.2f);
+            ground.GetComponent<Renderer>().sharedMaterial = concrete;
+        }
+
+        private void BuildRoadCross(Vector3 center)
+        {
+            CreateCube("Road_NS", transform, center + new Vector3(0f, 0.02f, 0f), new Vector3(RoadWidth, 0.12f, BlockSize + 1f), asphalt, false);
+            CreateCube("Road_EW", transform, center + new Vector3(0f, 0.025f, 0f), new Vector3(BlockSize + 1f, 0.12f, RoadWidth), asphalt, false);
+
+            float sidewalkOffset = RoadWidth * 0.5f + 1.15f;
+            for (int side = -1; side <= 1; side += 2)
+            {
+                CreateCube("Sidewalk_NS", transform, center + new Vector3(side * sidewalkOffset, 0.1f, 0f),
+                    new Vector3(2.2f, 0.22f, BlockSize), sidewalk, false);
+                CreateCube("Sidewalk_EW", transform, center + new Vector3(0f, 0.1f, side * sidewalkOffset),
+                    new Vector3(BlockSize, 0.22f, 2.2f), sidewalk, false);
+            }
+
+            for (int stripe = -3; stripe <= 3; stripe++)
+            {
+                CreateCube("Crosswalk_NS", transform, center + new Vector3(stripe * 0.75f, 0.105f, RoadWidth * 0.5f - 0.65f),
+                    new Vector3(0.42f, 0.025f, 1.6f), roadLine, false);
+                CreateCube("Crosswalk_EW", transform, center + new Vector3(RoadWidth * 0.5f - 0.65f, 0.11f, stripe * 0.75f),
+                    new Vector3(1.6f, 0.025f, 0.42f), roadLine, false);
+            }
+
+            for (int line = -1; line <= 1; line += 2)
+            {
+                CreateCube("RoadDivider_NS", transform, center + new Vector3(line * 0.18f, 0.095f, 0f),
+                    new Vector3(0.09f, 0.018f, BlockSize), roadLine, false);
+                CreateCube("RoadDivider_EW", transform, center + new Vector3(0f, 0.095f, line * 0.18f),
+                    new Vector3(BlockSize, 0.018f, 0.09f), roadLine, false);
             }
         }
 
-        private void BuildBlock(Vector3 center, int x, int z)
+        private void BuildBlock(Vector3 center, int gridX, int gridZ)
         {
-            float offset = BlockSize * 0.31f;
+            float offset = BlockSize * 0.34f;
             for (int i = 0; i < 4; i++)
             {
                 float px = (i % 2 == 0 ? -offset : offset);
                 float pz = (i < 2 ? -offset : offset);
-                float height = Random.Range(9f, 25f);
-                Color color = Color.Lerp(new Color(0.27f, 0.3f, 0.34f), new Color(0.53f, 0.48f, 0.4f), Random.value);
-                CreatePrimitive("Building_" + x + "_" + z + "_" + i, PrimitiveType.Cube,
-                    center + new Vector3(px, height * 0.5f, pz), new Vector3(12f, height, 13f), color);
+                bool downtown = gridX == 0 && gridZ == 0;
+                bool industrial = gridX == 1 && gridZ == -1;
+                float height = downtown ? Random.Range(17f, 29f) : industrial ? Random.Range(8f, 14f) : Random.Range(7f, 13f);
+                Vector3 size = industrial ? new Vector3(15f, height, 12f) : new Vector3(11.5f, height, 12f);
+                Vector3 position = center + new Vector3(px, 0f, pz);
+                BuildBuilding(position, size, downtown, industrial, gridX, gridZ, i);
             }
         }
 
-        private GameObject CreatePrimitive(string name, PrimitiveType type, Vector3 position, Vector3 scale, Color color)
+        private void BuildBuilding(Vector3 position, Vector3 size, bool downtown, bool industrial, int gx, int gz, int index)
         {
-            GameObject go = GameObject.CreatePrimitive(type);
+            GameObject building = new GameObject("Building_" + gx + "_" + gz + "_" + index);
+            building.transform.SetParent(transform, false);
+            building.transform.localPosition = position;
+
+            Material facade = downtown ? facadeB : industrial ? facadeA : facadeC;
+            GameObject body = CreateCube("BuildingShell", building.transform, new Vector3(0f, size.y * 0.5f, 0f), size, facade, false);
+            BoxCollider collider = building.AddComponent<BoxCollider>();
+            collider.center = new Vector3(0f, size.y * 0.5f, 0f);
+            collider.size = size;
+
+            GameObject roof = CreateCube("RoofTrim", building.transform, new Vector3(0f, size.y + 0.12f, 0f),
+                new Vector3(size.x + 0.25f, 0.24f, size.z + 0.25f), lampMaterial, false);
+
+            Mesh windows = BuildWindowMesh(size, Mathf.Max(2, Mathf.FloorToInt(size.y / 3f)));
+            if (windows != null)
+            {
+                GameObject windowObject = new GameObject("FacadeWindows");
+                windowObject.transform.SetParent(building.transform, false);
+                MeshFilter filter = windowObject.AddComponent<MeshFilter>();
+                filter.sharedMesh = windows;
+                MeshRenderer renderer = windowObject.AddComponent<MeshRenderer>();
+                renderer.sharedMaterial = glass;
+            }
+
+            if (!industrial)
+            {
+                CreateCube("Entrance", building.transform, new Vector3(0f, 1.05f, size.z * 0.5f + 0.025f),
+                    new Vector3(1.5f, 2.1f, 0.08f), glass, false);
+                CreateCube("EntranceCanopy", building.transform, new Vector3(0f, 2.15f, size.z * 0.5f + 0.3f),
+                    new Vector3(2.5f, 0.16f, 0.65f), lampMaterial, false);
+            }
+            else
+            {
+                CreateCube("LoadingDoor", building.transform, new Vector3(0f, 1.65f, size.z * 0.5f + 0.04f),
+                    new Vector3(3.2f, 3.2f, 0.1f), lampMaterial, false);
+            }
+        }
+
+        private Mesh BuildWindowMesh(Vector3 buildingSize, int floors)
+        {
+            List<CombineInstance> pieces = new List<CombineInstance>();
+            int rows = Mathf.Clamp(floors, 2, 10);
+            float floorStep = buildingSize.y / (rows + 0.5f);
+            float halfX = buildingSize.x * 0.5f;
+            float halfZ = buildingSize.z * 0.5f;
+
+            for (int floor = 0; floor < rows; floor++)
+            {
+                float y = 1.7f + floor * floorStep;
+                if (y > buildingSize.y - 0.5f) continue;
+                for (int column = -1; column <= 1; column++)
+                {
+                    float x = column * (buildingSize.x * 0.27f);
+                    AddWindow(pieces, new Vector3(x, y, halfZ + 0.035f), new Vector3(1.45f, 1.15f, 0.07f));
+                    AddWindow(pieces, new Vector3(x, y, -halfZ - 0.035f), new Vector3(1.45f, 1.15f, 0.07f));
+                    float z = column * (buildingSize.z * 0.27f);
+                    AddWindow(pieces, new Vector3(halfX + 0.035f, y, z), new Vector3(0.07f, 1.15f, 1.45f));
+                    AddWindow(pieces, new Vector3(-halfX - 0.035f, y, z), new Vector3(0.07f, 1.15f, 1.45f));
+                }
+            }
+
+            Mesh mesh = new Mesh();
+            mesh.name = "CombinedBuildingWindows";
+            mesh.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            mesh.CombineMeshes(pieces.ToArray(), true, true);
+            return mesh;
+        }
+
+        private void AddWindow(List<CombineInstance> pieces, Vector3 position, Vector3 scale)
+        {
+            pieces.Add(new CombineInstance
+            {
+                mesh = cubeMesh,
+                transform = Matrix4x4.TRS(position, Quaternion.identity, scale)
+            });
+        }
+
+        private void BuildStreetFurniture(Vector3 center)
+        {
+            float lampOffset = RoadWidth * 0.5f + 2.5f;
+            for (int sx = -1; sx <= 1; sx += 2)
+            for (int sz = -1; sz <= 1; sz += 2)
+            {
+                Vector3 lampPosition = center + new Vector3(sx * lampOffset, 0f, sz * lampOffset);
+                CreateStreetLamp(lampPosition);
+            }
+
+            CreateTree(center + new Vector3(-BlockSize * 0.34f, 0f, BlockSize * 0.34f));
+            CreateTree(center + new Vector3(BlockSize * 0.34f, 0f, -BlockSize * 0.34f));
+        }
+
+        private void CreateStreetLamp(Vector3 position)
+        {
+            CreateCylinder("LampPost", transform, position + new Vector3(0f, 2.4f, 0f), new Vector3(0.08f, 2.4f, 0.08f), lampMaterial);
+            CreateCube("LampArm", transform, position + new Vector3(0.45f, 4.65f, 0f), new Vector3(0.95f, 0.07f, 0.07f), lampMaterial, false);
+            GameObject bulb = CreateCube("LampBulb", transform, position + new Vector3(0.88f, 4.58f, 0f), new Vector3(0.32f, 0.12f, 0.24f),
+                MakeMaterial(new Color(0.95f, 0.82f, 0.55f), 0f, 0.7f), false);
+            Light light = bulb.AddComponent<Light>();
+            light.type = LightType.Point;
+            light.range = 9f;
+            light.intensity = 0.65f;
+            light.enabled = false;
+        }
+
+        private void CreateTree(Vector3 position)
+        {
+            CreateCylinder("TreeTrunk", transform, position + new Vector3(0f, 1.4f, 0f), new Vector3(0.22f, 1.4f, 0.22f), facadeA);
+            GameObject crown = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            crown.name = "TreeCrown";
+            crown.transform.SetParent(transform, false);
+            crown.transform.localPosition = position + new Vector3(0f, 3.0f, 0f);
+            crown.transform.localScale = new Vector3(2.5f, 2.8f, 2.5f);
+            crown.GetComponent<Renderer>().sharedMaterial = foliage;
+        }
+
+        private void BuildParkingLot(Vector3 center)
+        {
+            CreateCube("ParkingLot", transform, center + new Vector3(0f, 0.04f, 0f), new Vector3(24f, 0.1f, 18f), asphalt, false);
+            for (int i = -4; i <= 4; i++)
+            {
+                CreateCube("ParkingLine", transform, center + new Vector3(i * 2.2f, 0.105f, 0f),
+                    new Vector3(0.08f, 0.02f, 7f), roadLine, false);
+            }
+        }
+
+        private void BuildWaterfront(Vector3 center)
+        {
+            CreateCube("Waterfront", transform, center + new Vector3(0f, -0.15f, 0f),
+                new Vector3(BlocksPerSide * BlockSize * 1.2f, 0.2f, 18f),
+                MakeMaterial(new Color(0.035f, 0.22f, 0.29f), 0.55f, 0.8f), false);
+            CreateCube("WaterfrontPromenade", transform, center + new Vector3(0f, 0.08f, -10f),
+                new Vector3(BlocksPerSide * BlockSize * 1.2f, 0.25f, 3f), sidewalk, false);
+        }
+
+        private GameObject CreateCube(string name, Transform parent, Vector3 position, Vector3 scale, Material material, bool addCollider)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
-            go.transform.position = position;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
             go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            if (!addCollider)
+            {
+                Collider collider = go.GetComponent<Collider>();
+                if (collider != null) Destroy(collider);
+            }
+            return go;
+        }
+
+        private GameObject CreateCylinder(string name, Transform parent, Vector3 position, Vector3 scale, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+            go.name = name;
+            go.transform.SetParent(parent, false);
+            go.transform.localPosition = position;
+            go.transform.localScale = scale;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            Collider collider = go.GetComponent<Collider>();
+            if (collider != null) Destroy(collider);
+            return go;
+        }
+
+        private Material MakeMaterial(Color color, float metallic, float smoothness)
+        {
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
-            var mat = new Material(shader) { color = color };
-            go.GetComponent<Renderer>().material = mat;
-            return go;
+            Material material = new Material(shader);
+            material.color = color;
+            if (material.HasProperty("_Metallic")) material.SetFloat("_Metallic", metallic);
+            if (material.HasProperty("_Smoothness")) material.SetFloat("_Smoothness", smoothness);
+            return material;
         }
     }
 }
