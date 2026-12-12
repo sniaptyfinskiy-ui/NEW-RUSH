@@ -21,6 +21,7 @@ namespace NeonRush.World
         private Material facadeC;
         private Material foliage;
         private Material lampMaterial;
+        private Material bulbMaterial;
         private Mesh cubeMesh;
 
         public void Generate()
@@ -61,6 +62,7 @@ namespace NeonRush.World
             facadeC = MakeMaterial(new Color(0.55f, 0.52f, 0.46f), 0.04f, 0.2f);
             foliage = MakeMaterial(new Color(0.12f, 0.28f, 0.17f), 0f, 0.1f);
             lampMaterial = MakeMaterial(new Color(0.12f, 0.14f, 0.16f), 0.7f, 0.55f);
+            bulbMaterial = MakeMaterial(new Color(0.95f, 0.82f, 0.55f), 0f, 0.7f);
         }
 
         private void CreateGround()
@@ -288,7 +290,7 @@ namespace NeonRush.World
             CreateCylinder("LampPost", transform, position + new Vector3(0f, 2.4f, 0f), new Vector3(0.08f, 2.4f, 0.08f), lampMaterial);
             CreateCube("LampArm", transform, position + new Vector3(0.45f, 4.65f, 0f), new Vector3(0.95f, 0.07f, 0.07f), lampMaterial, false);
             GameObject bulb = CreateCube("LampBulb", transform, position + new Vector3(0.88f, 4.58f, 0f), new Vector3(0.32f, 0.12f, 0.24f),
-                MakeMaterial(new Color(0.95f, 0.82f, 0.55f), 0f, 0.7f), false);
+                bulbMaterial, false);
             Light light = bulb.AddComponent<Light>();
             light.type = LightType.Point;
             light.range = 9f;
@@ -305,6 +307,8 @@ namespace NeonRush.World
             crown.transform.localPosition = position + new Vector3(0f, 3.0f, 0f);
             crown.transform.localScale = new Vector3(2.5f, 2.8f, 2.5f);
             crown.GetComponent<Renderer>().sharedMaterial = foliage;
+            Collider crownCollider = crown.GetComponent<Collider>();
+            if (crownCollider != null) Destroy(crownCollider);
         }
 
         private void BuildParkingLot(Vector3 center)
