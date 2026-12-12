@@ -21,6 +21,7 @@ namespace NeonRush.Vehicles
         public float[] GearRatios = { 3.45f, 2.15f, 1.48f, 1.12f, 0.86f, 0.68f };
         public bool AutomaticTransmission = true;
         public bool AllWheelDrive;
+        public bool FrontWheelDrive;
 
         [Header("Handling")]
         public float MaxSteerAngle = 32f;
@@ -172,7 +173,7 @@ namespace NeonRush.Vehicles
             {
                 WheelCollider wheel = Wheels[i];
                 if (wheel == null) continue;
-                bool driven = AllWheelDrive || i >= 2;
+                bool driven = AllWheelDrive || (FrontWheelDrive ? i < 2 : i >= 2);
                 float appliedTorque = driven ? perWheelTorque : 0f;
                 if (driven && TractionControl > 0f && wheel.isGrounded && SpeedKmh > 8f)
                 {
@@ -191,7 +192,7 @@ namespace NeonRush.Vehicles
             int count = 0;
             for (int i = 0; i < Wheels.Length; i++)
             {
-                if (Wheels[i] == null || (!AllWheelDrive && i < 2)) continue;
+                if (Wheels[i] == null || (!AllWheelDrive && (FrontWheelDrive ? i >= 2 : i < 2))) continue;
                 total += Wheels[i].rpm;
                 count++;
             }
