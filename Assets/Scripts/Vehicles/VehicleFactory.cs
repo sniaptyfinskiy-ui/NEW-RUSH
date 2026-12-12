@@ -104,6 +104,8 @@ namespace NeonRush.Vehicles
                 Object.Destroy(hub.GetComponent<Collider>());
             }
 
+            controller.RefreshWheelSetup();
+            root.AddComponent<EngineAudioController>();
             return controller;
         }
 
