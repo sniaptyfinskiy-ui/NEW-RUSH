@@ -15,20 +15,24 @@ namespace NeonRush.Core
         {
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.LandscapeLeft;
+            SaveSystem.Load();
             SaveSystem.PlayerName = "нона";
+            GraphicsOptions.ApplySavedSettings();
+            AudioOptions.Apply(null);
 
             CityGenerator city = gameObject.AddComponent<CityGenerator>();
             city.Generate();
+
             gameObject.AddComponent<WeatherController>();
             gameObject.AddComponent<WantedSystem>();
             gameObject.AddComponent<ProjectStatus>();
 
-            VehicleController car = VehicleFactory.CreateStarterCar(new Vector3(0f, 0.05f, -8f));
+            VehicleController car = VehicleFactory.CreateStarterCar(new Vector3(0f, 0.05f, 0f));
 
             GameObject playerObject = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             playerObject.name = "Player_нона";
             playerObject.tag = "Player";
-            playerObject.transform.position = new Vector3(2f, 0f, -8f);
+            playerObject.transform.position = SaveSystem.LoadPosition(new Vector3(2.5f, 0f, -2f));
             Object.Destroy(playerObject.GetComponent<CapsuleCollider>());
             playerObject.AddComponent<CharacterController>();
             PlayerController player = playerObject.AddComponent<PlayerController>();
@@ -41,30 +45,30 @@ namespace NeonRush.Core
                 camera.tag = "MainCamera";
                 cameraObject.AddComponent<AudioListener>();
             }
+
             CameraRig rig = camera.GetComponent<CameraRig>();
             if (rig == null) rig = camera.gameObject.AddComponent<CameraRig>();
             rig.Player = player;
             rig.Vehicle = car;
 
             TrafficSpawner traffic = gameObject.AddComponent<TrafficSpawner>();
-            traffic.VehicleCount = 8;
+            traffic.VehicleCount = 12;
             traffic.Spawn();
 
-            GameObject pedestrian = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            pedestrian.name = "Pedestrian_NPC_01";
-            pedestrian.transform.position = new Vector3(8f, 1f, 5f);
-            pedestrian.transform.localScale = new Vector3(0.65f, 1f, 0.65f);
-            pedestrian.AddComponent<PedestrianWalker>().Waypoints = new[]
-            {
-                new Vector3(8f, 1f, 5f), new Vector3(18f, 1f, 5f),
-                new Vector3(18f, 1f, 16f), new Vector3(8f, 1f, 16f)
-            };
+            PedestrianSpawner pedestrians = gameObject.AddComponent<PedestrianSpawner>();
+            pedestrians.Count = 12;
+            pedestrians.Spawn();
 
             GameObject police = GameObject.CreatePrimitive(PrimitiveType.Cube);
             police.name = "Police_AI_Blockout";
-            police.transform.position = new Vector3(18f, 0.7f, 12f);
+            police.transform.position = new Vector3(-18f, 0.7f, 28f);
             police.transform.localScale = new Vector3(1.8f, 1.1f, 3.8f);
-            police.AddComponent<PoliceController>().Target = car.transform;
+            Rigidbody policeBody = police.AddComponent<Rigidbody>();
+            policeBody.isKinematic = true;
+            policeBody.useGravity = false;
+            PoliceController policeController = police.AddComponent<PoliceController>();
+            policeController.Target = car.transform;
+            policeController.Player = player;
 
             GameHUD hud = gameObject.AddComponent<GameHUD>();
             hud.Initialize(car);
