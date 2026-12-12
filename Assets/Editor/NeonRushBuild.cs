@@ -22,13 +22,19 @@ namespace NeonRush.Editor
                     throw new Exception("Could not switch Unity to the Android build target. Install the Android Build Support module.");
             }
 
+            if (!(GraphicsSettings.defaultRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset))
+                throw new Exception("URP is not assigned. Run NEON RUSH → Prepare Android Project and rebuild.");
+
+            if (PlayerSettings.Android.targetArchitectures != AndroidArchitecture.ARM64)
+                throw new Exception("Android target architecture must be ARM64.");
+
             string[] scenes = EditorBuildSettings.scenes
                 .Where(scene => scene.enabled)
                 .Select(scene => scene.path)
                 .ToArray();
 
-            if (scenes.Length == 0)
-                throw new Exception("No enabled scenes are configured for the Android build.");
+            if (scenes.Length == 0 || !File.Exists("Assets/Scenes/Main.unity"))
+                throw new Exception("Main.unity is missing or no enabled scene is configured for the Android build.");
 
             const string outputPath = "build/Android/NEON-RUSH.apk";
             Directory.CreateDirectory(Path.GetDirectoryName(outputPath));
