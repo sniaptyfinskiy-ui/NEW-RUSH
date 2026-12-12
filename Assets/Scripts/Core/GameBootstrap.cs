@@ -28,6 +28,7 @@ namespace NeonRush.Core
             gameObject.AddComponent<ProjectStatus>();
 
             VehicleController car = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, new Vector3(0f, 0.05f, 0f));
+            VehicleUpgradeService.Apply(car);
             FuelSystem startingFuel = car.GetComponent<FuelSystem>();
             if (startingFuel != null) startingFuel.SetFuel(SaveSystem.Current.vehicleFuel);
 
