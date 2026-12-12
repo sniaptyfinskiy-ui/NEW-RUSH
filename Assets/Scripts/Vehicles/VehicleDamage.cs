@@ -22,8 +22,11 @@ namespace NeonRush.Vehicles
 
         private readonly List<PanelState> panels = new List<PanelState>();
 
-        private void Awake()
+        private void Awake() => CaptureBaseline();
+
+        public void CaptureBaseline()
         {
+            panels.Clear();
             foreach (Transform child in GetComponentsInChildren<Transform>())
             {
                 string name = child.name;
