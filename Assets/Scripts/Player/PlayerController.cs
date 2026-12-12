@@ -145,7 +145,7 @@ namespace NeonRush.Player
             foreach (Renderer renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = true;
             character.enabled = true;
             driving = false;
-            nearbyVehicle = null;
+            nearbyVehicle = oldVehicle;
             MobileInput.ResetAll();
         }
     }
