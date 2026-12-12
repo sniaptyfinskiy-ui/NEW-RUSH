@@ -69,6 +69,20 @@ namespace NeonRush.Vehicles
                 AddPart(root, "RearSpoiler", new Vector3(0f, 1.25f, -profile.BodyLength * 0.48f),
                     new Vector3(1.5f, 0.08f, 0.22f), MakeMaterial(new Color(0.035f, 0.04f, 0.05f), 0.5f, 0.35f));
             }
+            else if (profile.Id == "muscle_gt")
+            {
+                AddPart(root, "MuscleHoodScoop", new Vector3(0f, 1.14f, 0.55f),
+                    new Vector3(0.62f, 0.16f, 0.72f), MakeMaterial(new Color(0.08f, 0.085f, 0.09f), 0.65f, 0.55f));
+                AddPart(root, "MuscleRearSpoiler", new Vector3(0f, 1.35f, -profile.BodyLength * 0.47f),
+                    new Vector3(1.7f, 0.1f, 0.24f), MakeMaterial(new Color(0.08f, 0.085f, 0.09f), 0.55f, 0.4f));
+            }
+            else if (profile.Id == "rally_wagon")
+            {
+                AddPart(root, "RallyRoofRack", new Vector3(0f, profile.RoofHeight + 0.11f, -0.05f),
+                    new Vector3(1.38f, 0.08f, 1.48f), MakeMaterial(new Color(0.045f, 0.05f, 0.055f), 0.55f, 0.35f));
+                AddPart(root, "RallyFrontSplitter", new Vector3(0f, 0.43f, profile.BodyLength * 0.49f),
+                    new Vector3(1.72f, 0.1f, 0.2f), MakeMaterial(new Color(0.035f, 0.04f, 0.045f), 0.45f, 0.35f));
+            }
         }
 
         private static VehicleController CreateBaseCar(Vector3 position)
