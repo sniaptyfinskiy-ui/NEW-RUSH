@@ -32,6 +32,11 @@ namespace NeonRush.Core
                 ? player.CurrentVehicle.transform.position
                 : player.transform.position;
             SaveSystem.Current.playerPosition = position;
+            if (player.IsDriving && player.CurrentVehicle != null)
+            {
+                FuelSystem fuel = player.CurrentVehicle.GetComponent<FuelSystem>();
+                if (fuel != null) SaveSystem.Current.vehicleFuel = fuel.FuelLitres;
+            }
             SaveSystem.Save();
         }
 
