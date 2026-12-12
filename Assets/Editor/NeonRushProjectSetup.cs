@@ -74,7 +74,8 @@ namespace NeonRush.Editor
                         throw new System.InvalidOperationException("URP could not create its built-in Universal Renderer data.");
                     }
 
-                    AssetDatabase.CreateAsset(rendererData, rendererPath);
+                    if (string.IsNullOrEmpty(AssetDatabase.GetAssetPath(rendererData)))
+                        AssetDatabase.CreateAsset(rendererData, rendererPath);
                     Object.DestroyImmediate(temporaryAsset);
                 }
 
