@@ -9,6 +9,7 @@ namespace NeonRush.Systems
     {
         public static DriftEventZone NearbyZone { get; private set; }
         public static string Status { get; private set; } = "";
+        public static float StatusUntil { get; private set; }
         public string EventName = "Портовый дрифт";
         public float Duration = 60f;
         public int RewardPerPoint = 2;
@@ -67,6 +68,7 @@ namespace NeonRush.Systems
             startScore = scoring.TotalPoints;
             timeRemaining = Duration;
             Status = EventName + "  СТАРТ";
+            StatusUntil = Time.unscaledTime + Duration + 5f;
             return true;
         }
 
@@ -79,6 +81,7 @@ namespace NeonRush.Systems
             SaveSystem.Cash += reward;
             SaveSystem.Save();
             Status = EventName + "  +" + reward.ToString("N0") + " ₽";
+            StatusUntil = Time.unscaledTime + 6f;
             activeVehicle = null;
             timeRemaining = 0f;
         }
