@@ -2,6 +2,7 @@ using UnityEngine;
 using NeonRush.InputSystem;
 using NeonRush.Vehicles;
 using NeonRush.World;
+using NeonRush.Systems;
 
 namespace NeonRush.Player
 {
@@ -19,6 +20,18 @@ namespace NeonRush.Player
         public bool IsDriving => driving;
         public VehicleController CurrentVehicle => driving ? nearbyVehicle : null;
         public bool CanEnterVehicle => !driving && nearbyVehicle != null;
+        public string InteractionHint
+        {
+            get
+            {
+                if (driving)
+                    return GarageServicePoint.IsVehicleInServiceZone(nearbyVehicle) ? "ENTER — РЕМОНТ ₽2 500" : "ENTER — ВЫЙТИ ИЗ АВТО";
+                if (nearbyPortal != null)
+                    return nearbyPortal.Property != null ? nearbyPortal.Property.GetPrompt() : "ENTER — ВОЙТИ";
+                if (nearbyVehicle != null) return "ENTER — СЕСТЬ В АВТО";
+                return "";
+            }
+        }
 
         private void Awake()
         {
@@ -31,7 +44,12 @@ namespace NeonRush.Player
             if (MobileInput.InteractPressed)
             {
                 MobileInput.InteractPressed = false;
-                if (driving) ExitVehicle();
+                if (driving)
+                {
+                    if (GarageServicePoint.IsVehicleInServiceZone(nearbyVehicle))
+                        GarageServicePoint.Instance?.Repair(nearbyVehicle);
+                    else ExitVehicle();
+                }
                 else if (nearbyPortal != null && nearbyPortal.Activate(transform)) nearbyPortal = null;
                 else if (nearbyVehicle != null) EnterVehicle(nearbyVehicle);
             }
