@@ -35,6 +35,7 @@ namespace NeonRush.Vehicles
             if (Current != null) Destroy(Current.gameObject);
             Current = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, spawnPosition);
             Current.transform.rotation = spawnRotation;
+            NeonRush.Systems.VehicleUpgradeService.Apply(Current);
             FuelSystem fuel = Current.GetComponent<FuelSystem>();
             if (fuel != null) fuel.SetFuel(SaveSystem.Current.vehicleFuel);
             Player.RegisterVehicle(Current);
