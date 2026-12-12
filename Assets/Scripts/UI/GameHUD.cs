@@ -51,9 +51,15 @@ namespace NeonRush.UI
             cashText = MakeText(canvas.transform, "₽ 25 000", new Vector2(0.87f, 0.97f), new Vector2(260, 38), 18, TextAnchor.MiddleRight);
             statusText = MakeText(canvas.transform, "NEON RUSH  •  OFFLINE", new Vector2(0.5f, 0.97f), new Vector2(420, 38), 16, TextAnchor.MiddleCenter);
 
-            Transform controls = new GameObject("DrivingControls").transform;
-            controls.SetParent(canvas.transform, false);
-            drivingControls = controls.gameObject.AddComponent<CanvasGroup>();
+            GameObject controlsRoot = new GameObject("DrivingControls");
+            RectTransform controlsRect = controlsRoot.AddComponent<RectTransform>();
+            controlsRect.SetParent(canvas.transform, false);
+            controlsRect.anchorMin = Vector2.zero;
+            controlsRect.anchorMax = Vector2.one;
+            controlsRect.offsetMin = Vector2.zero;
+            controlsRect.offsetMax = Vector2.zero;
+            Transform controls = controlsRoot.transform;
+            drivingControls = controlsRoot.AddComponent<CanvasGroup>();
 
             MakeTouchButton(controls, "◀", TouchAction.Left, new Vector2(0.10f, 0.18f), new Vector2(118, 100));
             MakeTouchButton(controls, "▶", TouchAction.Right, new Vector2(0.23f, 0.18f), new Vector2(118, 100));
@@ -127,7 +133,7 @@ namespace NeonRush.UI
             Image markerImage = marker.AddComponent<Image>();
             markerImage.color = new Color(0.1f, 0.85f, 1f, 1f);
             MakeText(mapPanel.transform, "ВАШЕ ПОЛОЖЕНИЕ", new Vector2(0.5f, 0.08f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
-            MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.015f), () => mapPanel.SetActive(false));
+            MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.08f), () => mapPanel.SetActive(false));
             mapPanel.SetActive(false);
         }
 
@@ -154,6 +160,7 @@ namespace NeonRush.UI
         {
             paused = value;
             pausePanel.SetActive(paused);
+            if (paused) mapPanel.SetActive(false);
             drivingControls.alpha = paused ? 0f : 1f;
             drivingControls.interactable = !paused;
             drivingControls.blocksRaycasts = !paused;
