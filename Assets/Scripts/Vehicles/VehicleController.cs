@@ -40,6 +40,7 @@ namespace NeonRush.Vehicles
         private float throttleInput;
         private float brakeInput;
         private bool handbrakeInput;
+        private bool brakeWasPressed;
 
         public Rigidbody Body => body;
         public bool IsPlayerControlled { get; set; }
@@ -146,10 +147,13 @@ namespace NeonRush.Vehicles
         private void ApplyPowertrain()
         {
             float drivenWheelRPM = GetDrivenWheelRPM();
+            if (AutomaticTransmission && brakeInput > 0.82f && !brakeWasPressed && SpeedKmh < 1.5f)
+                currentGear = currentGear < 0 ? 1 : -1;
+            brakeWasPressed = brakeInput > 0.82f;
             float ratio = currentGear == 0 ? 0f : (currentGear < 0 ? ReverseRatio : GearRatios[Mathf.Clamp(currentGear - 1, 0, GearRatios.Length - 1)]);
             float wheelBasedRPM = Mathf.Abs(drivenWheelRPM * ratio * FinalDrive);
             float freeRevRPM = IdleRPM + throttleInput * (MaxRPM - IdleRPM) * 0.58f;
-            float targetRPM = drivenWheelRPM > 5f && ratio != 0f ? Mathf.Max(IdleRPM, wheelBasedRPM) : freeRevRPM;
+            float targetRPM = Mathf.Abs(drivenWheelRPM) > 5f && ratio != 0f ? Mathf.Max(IdleRPM, wheelBasedRPM) : freeRevRPM;
             engineRPM = Mathf.Lerp(engineRPM, Mathf.Clamp(targetRPM, IdleRPM, MaxRPM), Time.fixedDeltaTime * 7f);
 
             if (AutomaticTransmission && GearRatios != null && GearRatios.Length > 0 && currentGear > 0)
