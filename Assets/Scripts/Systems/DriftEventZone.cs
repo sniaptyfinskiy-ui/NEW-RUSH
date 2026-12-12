@@ -47,7 +47,13 @@ namespace NeonRush.Systems
 
         private void Update()
         {
-            if (activeVehicle == null) return;
+            if (activeVehicle == null)
+            {
+                Status = EventName + "  ЗАЕЗД ПРЕРВАН";
+                StatusUntil = Time.unscaledTime + 5f;
+                timeRemaining = 0f;
+                return;
+            }
             timeRemaining -= Time.deltaTime;
             Status = EventName + "  " + Mathf.CeilToInt(timeRemaining) + " сек.";
             if (timeRemaining <= 0f) FinishEvent();
