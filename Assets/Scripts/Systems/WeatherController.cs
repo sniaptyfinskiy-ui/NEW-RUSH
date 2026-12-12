@@ -43,6 +43,7 @@ namespace NeonRush.Systems
             main.startLifetime = 1.8f;
             main.startSpeed = 0f;
             main.startSize = 0.035f;
+            main.startColor = new Color(0.72f, 0.8f, 0.9f, 0.62f);
             main.maxParticles = 1400;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             var shape = rainParticles.shape;
@@ -52,6 +53,21 @@ namespace NeonRush.Systems
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.Local;
             velocity.y = -20f;
+            ParticleSystemRenderer rainRenderer = rainParticles.GetComponent<ParticleSystemRenderer>();
+            rainRenderer.renderMode = ParticleSystemRenderMode.Stretch;
+            rainRenderer.lengthScale = 2.4f;
+            Shader rainShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            if (rainShader == null) rainShader = Shader.Find("Particles/Standard Unlit");
+            if (rainShader != null)
+            {
+                Material rainMaterial = new Material(rainShader);
+                if (rainMaterial.HasProperty("_BaseColor"))
+                    rainMaterial.SetColor("_BaseColor", new Color(0.72f, 0.8f, 0.9f, 0.62f));
+                else if (rainMaterial.HasProperty("_Color"))
+                    rainMaterial.SetColor("_Color", new Color(0.72f, 0.8f, 0.9f, 0.62f));
+                rainRenderer.sharedMaterial = rainMaterial;
+            }
+
             var emission = rainParticles.emission;
             emission.rateOverTime = 0f;
 
