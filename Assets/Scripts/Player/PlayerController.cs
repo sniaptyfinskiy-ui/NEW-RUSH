@@ -7,15 +7,22 @@ namespace NeonRush.Player
     [RequireComponent(typeof(CharacterController))]
     public sealed class PlayerController : MonoBehaviour
     {
-        public float MoveSpeed = 4.2f;
+        public float MoveSpeed = 4.4f;
+        public float RotationSpeed = 12f;
         private CharacterController character;
         private VehicleController nearbyVehicle;
         private bool driving;
+        private Camera viewCamera;
 
         public bool IsDriving => driving;
         public VehicleController CurrentVehicle => driving ? nearbyVehicle : null;
+        public bool CanEnterVehicle => !driving && nearbyVehicle != null;
 
-        private void Awake() => character = GetComponent<CharacterController>();
+        private void Awake()
+        {
+            character = GetComponent<CharacterController>();
+            viewCamera = Camera.main;
+        }
 
         private void Update()
         {
@@ -27,52 +34,71 @@ namespace NeonRush.Player
             }
 
             if (driving) return;
+            if (viewCamera == null) viewCamera = Camera.main;
 
             float x = Mathf.Abs(Input.GetAxisRaw("Horizontal")) > 0.01f ? Input.GetAxisRaw("Horizontal") : MobileInput.Steer;
             float z = Input.GetAxisRaw("Vertical");
             if (Mathf.Abs(z) < 0.01f)
                 z = MobileInput.Throttle > 0.1f ? 1f : (MobileInput.Brake > 0.1f ? -1f : 0f);
-            Vector3 direction = new Vector3(x, 0f, z);
+
+            Vector3 forward = viewCamera != null ? viewCamera.transform.forward : transform.forward;
+            Vector3 right = viewCamera != null ? viewCamera.transform.right : transform.right;
+            forward.y = 0f;
+            right.y = 0f;
+            forward.Normalize();
+            right.Normalize();
+
+            Vector3 direction = forward * z + right * x;
             if (direction.sqrMagnitude > 1f) direction.Normalize();
-            Vector3 move = transform.TransformDirection(direction) * MoveSpeed;
-            move.y = -1.5f;
-            character.Move(move * Time.deltaTime);
+            if (direction.sqrMagnitude > 0.01f)
+            {
+                Quaternion targetRotation = Quaternion.LookRotation(direction);
+                transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, Time.deltaTime * RotationSpeed);
+            }
+
+            Vector3 velocity = direction * MoveSpeed;
+            velocity.y = -2f;
+            character.Move(velocity * Time.deltaTime);
         }
 
         private void OnTriggerEnter(Collider other)
         {
             VehicleController vehicle = other.GetComponentInParent<VehicleController>();
-            if (vehicle != null) nearbyVehicle = vehicle;
+            if (vehicle != null && !vehicle.IsPlayerControlled) nearbyVehicle = vehicle;
         }
 
         private void OnTriggerExit(Collider other)
         {
             VehicleController vehicle = other.GetComponentInParent<VehicleController>();
-            if (vehicle != null && vehicle == nearbyVehicle) nearbyVehicle = null;
+            if (vehicle != null && vehicle == nearbyVehicle && !driving) nearbyVehicle = null;
         }
 
         private void EnterVehicle(VehicleController vehicle)
         {
+            if (vehicle == null || Vector3.Distance(transform.position, vehicle.transform.position) > 4f) return;
             driving = true;
             nearbyVehicle = vehicle;
             vehicle.IsPlayerControlled = true;
             character.enabled = false;
-            transform.SetParent(vehicle.transform);
-            transform.localPosition = new Vector3(0f, 0.2f, 0f);
-            foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = false;
+            transform.SetParent(vehicle.transform, false);
+            transform.localPosition = new Vector3(-0.42f, 1.15f, 0.25f);
+            transform.localRotation = Quaternion.identity;
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = false;
         }
 
         private void ExitVehicle()
         {
             if (nearbyVehicle == null) return;
-            VehicleController old = nearbyVehicle;
-            old.IsPlayerControlled = false;
-            transform.SetParent(null);
-            transform.position = old.transform.position + old.transform.right * 2f + Vector3.up * 0.2f;
-            foreach (Renderer r in GetComponentsInChildren<Renderer>()) r.enabled = true;
+            VehicleController oldVehicle = nearbyVehicle;
+            oldVehicle.IsPlayerControlled = false;
+            transform.SetParent(null, true);
+            transform.position = oldVehicle.transform.position + oldVehicle.transform.right * 2.1f + Vector3.up * 0.1f;
+            transform.rotation = Quaternion.Euler(0f, oldVehicle.transform.eulerAngles.y, 0f);
+            foreach (Renderer renderer in GetComponentsInChildren<Renderer>()) renderer.enabled = true;
             character.enabled = true;
             driving = false;
             nearbyVehicle = null;
+            MobileInput.ResetAll();
         }
     }
 }
