@@ -1,42 +1,37 @@
 using UnityEngine;
+using NeonRush.Core;
 
 namespace NeonRush.Systems
 {
     public static class GarageService
     {
-        private const string OwnedKey = "nr.garage.owned";
-        private const string SelectedKey = "nr.garage.selected";
         public static string SelectedVehicle
         {
-            get => PlayerPrefs.GetString(SelectedKey, "starter_sedan");
-            set { PlayerPrefs.SetString(SelectedKey, value); PlayerPrefs.Save(); }
+            get => SaveSystem.Current.selectedVehicle;
+            set { SaveSystem.Current.selectedVehicle = value; SaveSystem.Save(); }
         }
 
-        public static bool Owns(string vehicleId)
-        {
-            string owned = PlayerPrefs.GetString(OwnedKey, "starter_sedan");
-            return System.Array.IndexOf(owned.Split('|'), vehicleId) >= 0;
-        }
+        public static bool Owns(string vehicleId) => SaveSystem.OwnsVehicle(vehicleId);
 
         public static void AddVehicle(string vehicleId)
         {
-            if (Owns(vehicleId)) return;
-            string owned = PlayerPrefs.GetString(OwnedKey, "starter_sedan");
-            PlayerPrefs.SetString(OwnedKey, owned + "|" + vehicleId);
-            PlayerPrefs.Save();
+            SaveSystem.AddOwnedVehicle(vehicleId);
         }
 
         public static bool Spend(int amount)
         {
             if (amount < 0 || SaveSystem.Cash < amount) return false;
             SaveSystem.Cash -= amount;
+            SaveSystem.Save();
             return true;
         }
 
-        public static void RepairVehicle()
+        public static bool RepairVehicle(VehicleDamage damage, int cost)
         {
-            PlayerPrefs.SetFloat("nr.vehicle.health", 100f);
-            PlayerPrefs.Save();
+            if (damage == null || damage.Health >= 100f) return false;
+            if (!Spend(cost)) return false;
+            damage.Repair();
+            return true;
         }
     }
 }
