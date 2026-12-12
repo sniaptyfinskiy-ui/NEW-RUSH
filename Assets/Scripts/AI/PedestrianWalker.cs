@@ -1,4 +1,6 @@
 using UnityEngine;
+using NeonRush.Systems;
+using NeonRush.Vehicles;
 
 namespace NeonRush.AI
 {
@@ -21,6 +23,13 @@ namespace NeonRush.AI
             }
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(delta.normalized), Time.deltaTime * 4f);
             transform.position += delta.normalized * Speed * Time.deltaTime;
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            VehicleController vehicle = collision.collider.GetComponentInParent<VehicleController>();
+            if (vehicle != null && collision.relativeVelocity.magnitude > 4f && WantedSystem.Instance != null)
+                WantedSystem.Instance.AddWanted(2);
         }
     }
 }
