@@ -22,6 +22,7 @@ namespace NeonRush.UI
         private PlayerController player;
         private GameObject pausePanel;
         private GameObject mapPanel;
+        private GameObject garagePanel;
         private RectTransform mapMarker;
         private CanvasGroup drivingControls;
         private bool paused;
@@ -77,10 +78,13 @@ namespace NeonRush.UI
 
             BuildPausePanel(canvas.transform);
             BuildMapPanel(canvas.transform);
+            BuildGaragePanel(canvas.transform);
         }
 
         private void Update()
         {
+            if (VehicleSpawner.Instance != null && VehicleSpawner.Instance.Current != null)
+                car = VehicleSpawner.Instance.Current;
             if (car != null)
             {
                 speedText.text = Mathf.RoundToInt(car.SpeedKmh).ToString("000") + " km/h";
@@ -113,8 +117,9 @@ namespace NeonRush.UI
             MakeText(pausePanel.transform, "NEON RUSH", new Vector2(0.5f, 0.84f), new Vector2(480, 70), 36, TextAnchor.MiddleCenter);
             MakeText(pausePanel.transform, "ПАУЗА", new Vector2(0.5f, 0.72f), new Vector2(420, 48), 22, TextAnchor.MiddleCenter);
             MakeActionButton(pausePanel.transform, "ПРОДОЛЖИТЬ", new Vector2(0.5f, 0.56f), Resume);
-            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.39f), CycleGraphics);
-            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.22f), SaveGame);
+            MakeActionButton(pausePanel.transform, "ГАРАЖ", new Vector2(0.5f, 0.39f), OpenGarage);
+            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.22f), CycleGraphics);
+            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.05f), SaveGame);
             pausePanel.SetActive(false);
         }
 
@@ -162,6 +167,54 @@ namespace NeonRush.UI
             Vector3 position = player.IsDriving && player.CurrentVehicle != null
                 ? player.CurrentVehicle.transform.position : player.transform.position;
             mapMarker.anchoredPosition = new Vector2(Mathf.Clamp(position.x * 2.2f, -250f, 250f), Mathf.Clamp(position.z * 2.2f, -205f, 205f));
+        }
+
+        private void BuildGaragePanel(Transform parent)
+        {
+            garagePanel = CreatePanel(parent, "GaragePanel", new Vector2(0.5f, 0.5f), new Vector2(700, 720), new Color(0.025f, 0.04f, 0.065f, 0.97f));
+            MakeText(garagePanel.transform, "ГАРАЖ  /  АВТОПАРК", new Vector2(0.5f, 0.92f), new Vector2(620, 60), 30, TextAnchor.MiddleCenter);
+            VehicleDefinition[] vehicles = VehicleCatalog.All;
+            float[] anchors = { 0.73f, 0.57f, 0.41f, 0.25f };
+            for (int i = 0; i < vehicles.Length; i++)
+            {
+                VehicleDefinition definition = vehicles[i];
+                string id = definition.Id;
+                bool owned = SaveSystem.OwnsVehicle(id);
+                string action = owned ? "ВЫБРАТЬ" : "КУПИТЬ ₽" + definition.Price.ToString("N0");
+                MakeActionButton(garagePanel.transform, definition.DisplayName + "  /  " + action,
+                    new Vector2(0.5f, anchors[i]), () => PurchaseAndSelectVehicle(id));
+            }
+            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.08f), CloseGarage);
+            garagePanel.SetActive(false);
+        }
+
+        private void OpenGarage()
+        {
+            pausePanel.SetActive(false);
+            garagePanel.SetActive(true);
+            drivingControls.alpha = 0f;
+            drivingControls.interactable = false;
+            drivingControls.blocksRaycasts = false;
+            Time.timeScale = 0f;
+        }
+
+        private void CloseGarage()
+        {
+            garagePanel.SetActive(false);
+            SetPaused(false);
+        }
+
+        private void PurchaseAndSelectVehicle(string id)
+        {
+            if (!GarageService.PurchaseVehicle(id))
+            {
+                statusText.text = "НЕДОСТАТОЧНО СРЕДСТВ";
+                return;
+            }
+            GarageService.SelectVehicle(id);
+            if (VehicleSpawner.Instance != null) VehicleSpawner.Instance.SpawnSelectedVehicle();
+            if (VehicleSpawner.Instance != null) car = VehicleSpawner.Instance.Current;
+            CloseGarage();
         }
 
         private void SetPaused(bool value)
