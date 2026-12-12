@@ -35,7 +35,12 @@ namespace NeonRush.Player
             get
             {
                 if (driving)
-                    return GarageServicePoint.IsVehicleInServiceZone(nearbyVehicle) ? "ENTER — РЕМОНТ ₽2 500" : "ENTER — ВЫЙТИ ИЗ АВТО";
+                {
+                    if (GarageServicePoint.IsVehicleInServiceZone(nearbyVehicle)) return "ENTER — РЕМОНТ ₽2 500";
+                    if (DriftEventZone.NearbyZone != null) return "ENTER — ДРИФТ-ЗАЕЗД";
+                    if (DragRaceEvent.IsRacing) return "ДРЭГ-ЗАЕЗД — ФИНИШ";
+                    return "ENTER — ВЫЙТИ ИЗ АВТО";
+                }
                 if (nearbyPortal != null)
                     return nearbyPortal.Property != null ? nearbyPortal.Property.GetPrompt() : "ENTER — ВОЙТИ";
                 if (nearbyVehicle != null) return "ENTER — СЕСТЬ В АВТО";
@@ -58,6 +63,8 @@ namespace NeonRush.Player
                 {
                     if (GarageServicePoint.IsVehicleInServiceZone(nearbyVehicle))
                         GarageServicePoint.Instance?.Repair(nearbyVehicle);
+                    else if (DriftEventZone.NearbyZone != null)
+                        DriftEventZone.NearbyZone.ToggleEvent(nearbyVehicle);
                     else ExitVehicle();
                 }
                 else if (nearbyPortal != null && nearbyPortal.Activate(transform)) nearbyPortal = null;
