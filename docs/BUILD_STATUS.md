@@ -21,6 +21,7 @@ Implemented in source:
 - Garage UI, vehicle purchase/selection, persistent engine/tire/suspension upgrades and paint selection.
 - Local JSON save data for player and vehicle positions, cash, ownership, upgrades, fuel, weather and settings.
 - Garage UI dynamically lays out all six vehicle profiles and refreshes ownership and selection labels.
+- Offline map waypoint selection: tap the city map to save a destination marker and show straight-line distance on the HUD.
 - Autosave persists the active vehicle transform, fuel and weather; when saved while driving, the player is restored beside the car.
 - Saved player nicknames are preserved between launches, with an empty-name fallback.
 - Traffic vehicles, traffic signals, pedestrian waypoint movement and police patrol/pursuit.
@@ -35,7 +36,7 @@ Implemented in source:
 - All vehicles, buildings, interiors, police and traffic visuals are procedural blockout geometry, not production-quality 3D assets.
 - Vehicle physics, damage, AI navigation, collision response and event balancing need in-Editor playtesting.
 - Pedestrian avoidance, traffic lane-changing, robust police navigation and full wanted gameplay need further development.
-- The city map is a functional location overview, not a navigation/routing system.
+- The city map supports saved waypoint selection and straight-line distance; road routing and turn-by-turn guidance are not implemented.
 - No production music, voice acting, licensed vehicle models or authored environment packs are included.
 - CPU/GPU/memory use, thermals and frame rate have not been profiled on Android hardware.
 - The GitHub Actions build requires Unity activation secrets. Unity Build Automation must be connected to the repository before it can build.
