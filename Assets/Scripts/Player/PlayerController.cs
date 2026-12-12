@@ -20,6 +20,16 @@ namespace NeonRush.Player
         public bool IsDriving => driving;
         public VehicleController CurrentVehicle => driving ? nearbyVehicle : null;
         public bool CanEnterVehicle => !driving && nearbyVehicle != null;
+
+        public void RegisterVehicle(VehicleController vehicle)
+        {
+            nearbyVehicle = vehicle;
+        }
+
+        public void ForceExitVehicle()
+        {
+            if (driving) ExitVehicle();
+        }
         public string InteractionHint
         {
             get
