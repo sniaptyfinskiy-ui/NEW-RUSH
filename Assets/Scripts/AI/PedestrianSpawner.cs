@@ -23,10 +23,10 @@ namespace NeonRush.AI
 
                 Vector3[] route =
                 {
-                    new Vector3(x + side, 0f, z - 11f),
-                    new Vector3(x + side, 0f, z + 11f),
-                    new Vector3(x - side, 0f, z + 11f),
-                    new Vector3(x - side, 0f, z - 11f)
+                    new Vector3(x + side, 0.92f, z - 11f),
+                    new Vector3(x + side, 0.92f, z + 11f),
+                    new Vector3(x - side, 0.92f, z + 11f),
+                    new Vector3(x - side, 0.92f, z - 11f)
                 };
 
                 GameObject pedestrian = GameObject.CreatePrimitive(PrimitiveType.Capsule);
