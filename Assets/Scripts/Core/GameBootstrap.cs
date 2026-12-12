@@ -27,7 +27,12 @@ namespace NeonRush.Core
             gameObject.AddComponent<WantedSystem>();
             gameObject.AddComponent<ProjectStatus>();
 
-            VehicleController car = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, new Vector3(0f, 0.05f, 0f));
+            Vector3 playerSpawn = SaveSystem.LoadPosition(new Vector3(2.5f, 0f, -2f));
+            Vector3 vehicleSpawn = SaveSystem.Current.hasVehiclePosition
+                ? SaveSystem.Current.vehiclePosition
+                : playerSpawn + Vector3.right * 3.2f;
+            VehicleController car = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, vehicleSpawn);
+            car.transform.rotation = Quaternion.Euler(0f, SaveSystem.Current.vehicleRotationY, 0f);
             VehicleUpgradeService.Apply(car);
             FuelSystem startingFuel = car.GetComponent<FuelSystem>();
             if (startingFuel != null) startingFuel.SetFuel(SaveSystem.Current.vehicleFuel);
@@ -35,7 +40,7 @@ namespace NeonRush.Core
             GameObject playerObject = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             playerObject.name = "Player_нона";
             playerObject.tag = "Player";
-            playerObject.transform.position = SaveSystem.LoadPosition(new Vector3(2.5f, 0f, -2f));
+            playerObject.transform.position = playerSpawn;
             Object.Destroy(playerObject.GetComponent<CapsuleCollider>());
             playerObject.AddComponent<CharacterController>();
             PlayerController player = playerObject.AddComponent<PlayerController>();
