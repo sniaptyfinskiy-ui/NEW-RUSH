@@ -52,6 +52,8 @@ namespace NeonRush.Vehicles
 
             vehicle.RefreshWheelSetup();
             AddProfileDetails(vehicle.transform, profile);
+            VehicleDamage damage = vehicle.GetComponent<VehicleDamage>();
+            if (damage != null) damage.CaptureBaseline();
             return vehicle;
         }
 
