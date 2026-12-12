@@ -19,15 +19,16 @@ namespace NeonRush.Core
 
             CityGenerator city = gameObject.AddComponent<CityGenerator>();
             city.Generate();
+            gameObject.AddComponent<WeatherController>();
+            gameObject.AddComponent<ProjectStatus>();
 
-            WeatherController weather = gameObject.AddComponent<WeatherController>();
-
-            VehicleController car = VehicleFactory.CreateStarterCar(new Vector3(0f, 1.2f, -8f));
+            VehicleController car = VehicleFactory.CreateStarterCar(new Vector3(0f, 0.05f, -8f));
 
             GameObject playerObject = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             playerObject.name = "Player_нона";
             playerObject.tag = "Player";
             playerObject.transform.position = new Vector3(2f, 1f, -8f);
+            Object.Destroy(playerObject.GetComponent<CapsuleCollider>());
             playerObject.AddComponent<CharacterController>();
             PlayerController player = playerObject.AddComponent<PlayerController>();
 
@@ -54,16 +55,6 @@ namespace NeonRush.Core
 
             GameHUD hud = gameObject.AddComponent<GameHUD>();
             hud.Initialize(car);
-        }
-
-        private void OnApplicationPause(bool paused)
-        {
-            if (paused && Camera.main != null) SaveSystem.SavePosition(Camera.main.transform.position);
-        }
-
-        private void OnApplicationQuit()
-        {
-            if (Camera.main != null) SaveSystem.SavePosition(Camera.main.transform.position);
         }
     }
 }
