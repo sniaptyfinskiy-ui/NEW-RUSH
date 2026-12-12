@@ -33,6 +33,7 @@ namespace NeonRush.UI
         private Text paintUpgradeText;
         private Text weatherButtonText;
         private RectTransform mapMarker;
+        private Text[] vehicleActionTexts;
         private RectTransform vehicleMapMarker;
         private CanvasGroup drivingControls;
         private bool paused;
@@ -273,22 +274,47 @@ namespace NeonRush.UI
 
         private void BuildGaragePanel(Transform parent)
         {
-            garagePanel = CreatePanel(parent, "GaragePanel", new Vector2(0.5f, 0.5f), new Vector2(700, 780), new Color(0.025f, 0.04f, 0.065f, 0.97f));
+            garagePanel = CreatePanel(parent, "GaragePanel", new Vector2(0.5f, 0.5f), new Vector2(700, 720), new Color(0.025f, 0.04f, 0.065f, 0.97f));
             MakeText(garagePanel.transform, "ГАРАЖ  /  АВТОПАРК", new Vector2(0.5f, 0.92f), new Vector2(620, 60), 30, TextAnchor.MiddleCenter);
             VehicleDefinition[] vehicles = VehicleCatalog.All;
-            float[] anchors = { 0.78f, 0.67f, 0.56f, 0.45f, 0.34f, 0.23f };
+            vehicleActionTexts = new Text[vehicles.Length];
+            float firstAnchor = 0.80f;
+            float lastAnchor = 0.30f;
+            float anchorStep = vehicles.Length > 1 ? (firstAnchor - lastAnchor) / (vehicles.Length - 1) : 0f;
+
             for (int i = 0; i < vehicles.Length; i++)
             {
                 VehicleDefinition definition = vehicles[i];
                 string id = definition.Id;
-                bool owned = SaveSystem.OwnsVehicle(id);
-                string action = owned ? "ВЫБРАТЬ" : "КУПИТЬ ₽" + definition.Price.ToString("N0");
-                MakeActionButton(garagePanel.transform, definition.DisplayName + "  /  " + action,
-                    new Vector2(0.5f, anchors[i]), () => PurchaseAndSelectVehicle(id));
+                float anchor = firstAnchor - anchorStep * i;
+                vehicleActionTexts[i] = MakeActionButton(garagePanel.transform, GetVehicleActionLabel(definition),
+                    new Vector2(0.5f, anchor), () => PurchaseAndSelectVehicle(id));
             }
-            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.13f), OpenTuning);
-            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.06f), CloseGarage);
+
+            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.17f), OpenTuning);
+            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.07f), CloseGarage);
+            RefreshGarageLabels();
             garagePanel.SetActive(false);
+        }
+
+        private string GetVehicleActionLabel(VehicleDefinition definition)
+        {
+            bool owned = SaveSystem.OwnsVehicle(definition.Id);
+            bool selected = SaveSystem.Current.selectedVehicle == definition.Id;
+            string action = selected ? "ВЫБРАНО" : owned ? "ВЫБРАТЬ" : "КУПИТЬ ₽" + definition.Price.ToString("N0");
+            return definition.DisplayName + "  /  " + action;
+        }
+
+        private void RefreshGarageLabels()
+        {
+            if (vehicleActionTexts == null) return;
+            VehicleDefinition[] vehicles = VehicleCatalog.All;
+            int count = Mathf.Min(vehicleActionTexts.Length, vehicles.Length);
+            for (int i = 0; i < count; i++)
+            {
+                if (vehicleActionTexts[i] != null)
+                    vehicleActionTexts[i].text = GetVehicleActionLabel(vehicles[i]);
+            }
         }
 
         private void BuildTuningPanel(Transform parent)
@@ -327,6 +353,7 @@ namespace NeonRush.UI
         {
             tuningPanel.SetActive(false);
             garagePanel.SetActive(true);
+            RefreshGarageLabels();
         }
 
         private void ApplyTuning()
@@ -368,6 +395,7 @@ namespace NeonRush.UI
             pausePanel.SetActive(false);
             tuningPanel.SetActive(false);
             garagePanel.SetActive(true);
+            RefreshGarageLabels();
             drivingControls.alpha = 0f;
             drivingControls.interactable = false;
             drivingControls.blocksRaycasts = false;
@@ -392,6 +420,7 @@ namespace NeonRush.UI
             GarageService.SelectVehicle(id);
             if (VehicleSpawner.Instance != null) VehicleSpawner.Instance.SpawnSelectedVehicle();
             if (VehicleSpawner.Instance != null) car = VehicleSpawner.Instance.Current;
+            RefreshGarageLabels();
             CloseGarage();
         }
 
