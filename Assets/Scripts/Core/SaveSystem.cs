@@ -13,6 +13,7 @@ namespace NeonRush.Core
         public Vector3 playerPosition = new Vector3(2.5f, 0f, -2f);
         public string selectedVehicle = "starter_sedan";
         public string[] ownedVehicles = { "starter_sedan" };
+        public string[] ownedHomes = { };
         public float masterVolume = 1f;
         public float musicVolume = 1f;
         public int graphicsQuality = 2;
@@ -123,6 +124,22 @@ namespace NeonRush.Core
             var list = new System.Collections.Generic.List<string>(Current.ownedVehicles);
             list.Add(id);
             Current.ownedVehicles = list.ToArray();
+            Save();
+        }
+
+        public static bool OwnsHome(string id)
+        {
+            return Current.ownedHomes != null && Array.IndexOf(Current.ownedHomes, id) >= 0;
+        }
+
+        public static void AddOwnedHome(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || OwnsHome(id)) return;
+            var list = Current.ownedHomes == null
+                ? new System.Collections.Generic.List<string>()
+                : new System.Collections.Generic.List<string>(Current.ownedHomes);
+            list.Add(id);
+            Current.ownedHomes = list.ToArray();
             Save();
         }
     }
