@@ -83,6 +83,7 @@ namespace NeonRush.UI
             MakeTouchButton(controls, "HANDBRAKE", TouchAction.Handbrake, new Vector2(0.63f, 0.14f), new Vector2(145, 78));
             MakeTouchButton(controls, "ENTER", TouchAction.Interact, new Vector2(0.48f, 0.13f), new Vector2(150, 76));
             MakeTouchButton(controls, "CAM", TouchAction.Camera, new Vector2(0.92f, 0.82f), new Vector2(112, 72));
+            MakeTouchButton(controls, "LIGHTS", TouchAction.Lights, new Vector2(0.80f, 0.82f), new Vector2(124, 72));
             MakeTouchButton(controls, "PHOTO", TouchAction.Photo, new Vector2(0.66f, 0.82f), new Vector2(124, 72));
             MakeTouchButton(controls, "CAPTURE", TouchAction.Capture, new Vector2(0.51f, 0.82f), new Vector2(132, 72));
             MakeTouchButton(controls, "MAP", TouchAction.Map, new Vector2(0.22f, 0.91f), new Vector2(112, 64));
@@ -128,12 +129,19 @@ namespace NeonRush.UI
                 MobileInput.MapPressed = false;
                 mapPanel.SetActive(!mapPanel.activeSelf);
             }
+            if (Input.GetKeyDown(KeyCode.M)) mapPanel.SetActive(!mapPanel.activeSelf);
             if (MobileInput.PhotoPressed)
             {
                 MobileInput.PhotoPressed = false;
                 PhotoModeController.Toggle();
                 drivingControls.alpha = PhotoModeController.IsActive ? 0.45f : 1f;
                 statusText.text = PhotoModeController.IsActive ? "PHOTO MODE  •  DRAG TO ORBIT  •  CAPTURE / PHOTO" : "NEON RUSH  •  OFFLINE";
+            }
+            if (MobileInput.LightsPressed)
+            {
+                MobileInput.LightsPressed = false;
+                VehicleLightsController lights = car != null ? car.GetComponent<VehicleLightsController>() : null;
+                if (lights != null) lights.ToggleLights();
             }
             if (MobileInput.CapturePressed)
             {
