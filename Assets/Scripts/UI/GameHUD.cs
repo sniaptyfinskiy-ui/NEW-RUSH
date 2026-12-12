@@ -190,7 +190,7 @@ namespace NeonRush.UI
         private void BuildMapPanel(Transform parent)
         {
             mapPanel = CreatePanel(parent, "CityMapPanel", new Vector2(0.5f, 0.5f), new Vector2(700, 620), new Color(0.025f, 0.045f, 0.06f, 0.94f));
-            MakeText(mapPanel.transform, "КАРТА ГОРОДА", new Vector2(0.5f, 0.92f), new Vector2(600, 54), 28, TextAnchor.MiddleCenter);
+            MakeText(mapPanel.transform, "КАРТА ГОРОДА  •  НАЖМИТЕ ДЛЯ ЦЕЛИ", new Vector2(0.5f, 0.92f), new Vector2(620, 54), 25, TextAnchor.MiddleCenter);
             GameObject map = new GameObject("MapGrid");
             map.transform.SetParent(mapPanel.transform, false);
             RectTransform mapRect = map.AddComponent<RectTransform>();
@@ -239,7 +239,8 @@ namespace NeonRush.UI
             waypointMapMarker.gameObject.SetActive(MapWaypoint.IsSet);
 
             MakeText(mapPanel.transform, "ГОЛУБОЙ — ИГРОК  /  ЖЁЛТЫЙ — АВТО  /  КРАСНЫЙ — ЦЕЛЬ", new Vector2(0.5f, 0.16f), new Vector2(560, 42), 15, TextAnchor.MiddleCenter);
-            MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.08f), () => mapPanel.SetActive(false));
+            MakeCompactActionButton(mapPanel.transform, "СБРОСИТЬ ЦЕЛЬ", new Vector2(0.28f, 0.08f), ClearWaypoint);
+            MakeCompactActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.72f, 0.08f), () => mapPanel.SetActive(false));
             mapPanel.SetActive(false);
         }
 
@@ -252,6 +253,13 @@ namespace NeonRush.UI
             MapWaypoint.Set(target);
             if (mapPanel != null) mapPanel.SetActive(false);
             if (statusText != null) statusText.text = "ЦЕЛЬ УСТАНОВЛЕНА";
+        }
+
+        private void ClearWaypoint()
+        {
+            if (!MapWaypoint.IsSet) return;
+            MapWaypoint.Clear();
+            if (statusText != null) statusText.text = "ЦЕЛЬ СБРОШЕНА";
         }
 
         private void UpdateNavigationText()
@@ -579,6 +587,22 @@ namespace NeonRush.UI
             go.AddComponent<TouchButton>().Action = action;
             Text text = MakeText(go.transform, label, new Vector2(0.5f, 0.5f), size, 17, TextAnchor.MiddleCenter);
             text.raycastTarget = false;
+        }
+
+        private Text MakeCompactActionButton(Transform parent, string label, Vector2 anchor, UnityEngine.Events.UnityAction action)
+        {
+            GameObject go = new GameObject("Action_" + label);
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.sizeDelta = new Vector2(260f, 58f);
+            Image image = go.AddComponent<Image>();
+            image.color = new Color(0.08f, 0.28f, 0.38f, 0.95f);
+            Button button = go.AddComponent<Button>();
+            button.onClick.AddListener(action);
+            Text text = MakeText(go.transform, label, new Vector2(0.5f, 0.5f), new Vector2(244f, 54f), 16, TextAnchor.MiddleCenter);
+            text.raycastTarget = false;
+            return text;
         }
 
         private Text MakeActionButton(Transform parent, string label, Vector2 anchor, UnityEngine.Events.UnityAction action)
