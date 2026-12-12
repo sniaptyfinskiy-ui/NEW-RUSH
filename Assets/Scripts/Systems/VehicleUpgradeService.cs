@@ -62,18 +62,8 @@ namespace NeonRush.Systems
             vehicle.EngineTorque = profile.EngineTorque * (1f + EngineLevel * 0.12f);
             vehicle.SuspensionSpring = 36000f + SuspensionLevel * 4500f;
             vehicle.SuspensionDamper = 4600f + SuspensionLevel * 450f;
+            vehicle.TireGripMultiplier = 1f + TireLevel * 0.09f;
             vehicle.RefreshWheelSetup();
-
-            foreach (WheelCollider wheel in vehicle.Wheels)
-            {
-                if (wheel == null) continue;
-                WheelFrictionCurve forward = wheel.forwardFriction;
-                forward.stiffness *= 1f + TireLevel * 0.08f;
-                wheel.forwardFriction = forward;
-                WheelFrictionCurve sideways = wheel.sidewaysFriction;
-                sideways.stiffness *= 1f + TireLevel * 0.1f;
-                wheel.sidewaysFriction = sideways;
-            }
 
             Color paint = PaintIndex < 0 ? profile.Paint : Paints[Mathf.Clamp(PaintIndex, 0, Paints.Length - 1)];
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
