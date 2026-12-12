@@ -7,7 +7,10 @@ namespace NeonRush.Systems
     public sealed class GarageServicePoint : MonoBehaviour
     {
         public static VehicleController NearbyVehicle { get; private set; }
+        public static GarageServicePoint Instance { get; private set; }
         public int RepairCost = 2500;
+
+        private void Awake() => Instance = this;
 
         private void Reset()
         {
@@ -37,6 +40,12 @@ namespace NeonRush.Systems
             if (vehicle == null || vehicle != NearbyVehicle) return false;
             VehicleDamage damage = vehicle.GetComponent<VehicleDamage>();
             return GarageService.RepairVehicle(damage, RepairCost);
+        }
+
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            if (NearbyVehicle != null) NearbyVehicle = null;
         }
     }
 }
