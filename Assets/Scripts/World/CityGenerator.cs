@@ -461,6 +461,16 @@ namespace NeonRush.World
                 MakeMaterial(new Color(0.035f, 0.22f, 0.29f), 0.55f, 0.8f), false);
             CreateCube("WaterfrontPromenade", transform, center + new Vector3(0f, 0.08f, -10f),
                 new Vector3(BlocksPerSide * BlockSize * 1.2f, 0.25f, 3f), sidewalk, false);
+            GameObject meetTrigger = new GameObject("CarMeetZone");
+            meetTrigger.transform.SetParent(transform, false);
+            meetTrigger.transform.localPosition = center + new Vector3(0f, 2f, -10f);
+            BoxCollider meetCollider = meetTrigger.AddComponent<BoxCollider>();
+            meetCollider.isTrigger = true;
+            meetCollider.size = new Vector3(BlocksPerSide * BlockSize * 1.2f, 4f, 4f);
+            Rigidbody meetBody = meetTrigger.AddComponent<Rigidbody>();
+            meetBody.isKinematic = true;
+            meetBody.useGravity = false;
+            meetTrigger.AddComponent<CarMeetZone>();
         }
 
         private GameObject CreateCube(string name, Transform parent, Vector3 position, Vector3 scale, Material material, bool addCollider)
