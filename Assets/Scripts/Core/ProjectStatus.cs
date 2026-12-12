@@ -2,6 +2,7 @@ using UnityEngine;
 using NeonRush.Player;
 using NeonRush.Vehicles;
 using NeonRush.Systems;
+using NeonRush.Systems;
 
 namespace NeonRush.Core
 {
@@ -27,28 +28,34 @@ namespace NeonRush.Core
         {
             if (player == null) player = FindObjectOfType<PlayerController>();
             if (player == null) return;
-            VehicleController vehicle = player.IsDriving && player.CurrentVehicle != null
+
+            VehicleController activeVehicle = player.IsDriving && player.CurrentVehicle != null
                 ? player.CurrentVehicle
                 : (VehicleSpawner.Instance != null ? VehicleSpawner.Instance.Current : null);
 
-            if (vehicle != null)
+            if (activeVehicle != null)
             {
-                SaveSystem.Current.vehiclePosition = vehicle.transform.position;
-                SaveSystem.Current.vehicleRotationY = vehicle.transform.eulerAngles.y;
+                SaveSystem.Current.vehiclePosition = activeVehicle.transform.position;
+                SaveSystem.Current.vehicleRotationY = activeVehicle.transform.eulerAngles.y;
                 SaveSystem.Current.hasVehiclePosition = true;
-                FuelSystem fuel = vehicle.GetComponent<FuelSystem>();
+
+                FuelSystem fuel = activeVehicle.GetComponent<FuelSystem>();
                 if (fuel != null) SaveSystem.Current.vehicleFuel = fuel.FuelLitres;
             }
 
-            SaveSystem.Current.playerPosition = player.IsDriving && vehicle != null
-                ? vehicle.transform.position + vehicle.transform.right * 2.4f + Vector3.up * 0.1f
-                : player.transform.position;
+            // If the app closes while driving, restore the player beside the saved car,
+            // not inside its chassis on the next launch.
+            if (player.IsDriving && activeVehicle != null)
+                SaveSystem.Current.playerPosition = activeVehicle.transform.position + activeVehicle.transform.right * 2.1f;
+            else
+                SaveSystem.Current.playerPosition = player.transform.position;
 
             if (WeatherController.Instance != null)
             {
                 SaveSystem.Current.timeOfDay = WeatherController.Instance.TimeOfDay;
                 SaveSystem.Current.rain = WeatherController.Instance.Rain;
             }
+
             SaveSystem.Save();
         }
 
