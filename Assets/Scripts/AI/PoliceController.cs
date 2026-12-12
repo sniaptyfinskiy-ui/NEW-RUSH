@@ -16,8 +16,12 @@ namespace NeonRush.AI
             Vector3 origin = transform.position + Vector3.up;
             Vector3 destination = Target.position + Vector3.up;
             Vector3 delta = destination - origin;
-            bool visible = delta.magnitude <= DetectRange &&
-                           !Physics.Raycast(origin, delta.normalized, delta.magnitude, ObstacleMask);
+            bool blocked = false;
+            if (delta.magnitude <= DetectRange && Physics.Raycast(origin, delta.normalized, out RaycastHit hit, delta.magnitude, ObstacleMask))
+            {
+                blocked = hit.transform != Target && !hit.transform.IsChildOf(Target);
+            }
+            bool visible = delta.magnitude <= DetectRange && !blocked;
             if (visible) pursuing = true;
             if (!pursuing) return;
 
