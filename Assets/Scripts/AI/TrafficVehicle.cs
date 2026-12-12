@@ -1,4 +1,6 @@
 using UnityEngine;
+using NeonRush.Systems;
+using NeonRush.Vehicles;
 
 namespace NeonRush.AI
 {
@@ -19,6 +21,13 @@ namespace NeonRush.AI
                 transform.position = origin;
                 Direction = Quaternion.Euler(0f, 90f, 0f) * Direction;
             }
+        }
+
+        private void OnCollisionEnter(Collision collision)
+        {
+            VehicleController vehicle = collision.collider.GetComponentInParent<VehicleController>();
+            if (vehicle != null && collision.relativeVelocity.magnitude > 6f && WantedSystem.Instance != null)
+                WantedSystem.Instance.AddWanted(1);
         }
     }
 }
