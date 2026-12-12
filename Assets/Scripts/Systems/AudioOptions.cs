@@ -1,22 +1,25 @@
 using UnityEngine;
+using NeonRush.Core;
 
 namespace NeonRush.Systems
 {
     public static class AudioOptions
     {
-        private const string MusicKey = "nr.audio.music";
-        private const string EffectsKey = "nr.audio.effects";
-
         public static float MusicVolume
         {
-            get => PlayerPrefs.GetFloat(MusicKey, 1f);
-            set { PlayerPrefs.SetFloat(MusicKey, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+            get => Mathf.Clamp01(SaveSystem.Current.musicVolume);
+            set { SaveSystem.Current.musicVolume = Mathf.Clamp01(value); SaveSystem.Save(); }
         }
 
         public static float EffectsVolume
         {
-            get => PlayerPrefs.GetFloat(EffectsKey, 1f);
-            set { PlayerPrefs.SetFloat(EffectsKey, Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+            get => Mathf.Clamp01(SaveSystem.Current.masterVolume);
+            set
+            {
+                SaveSystem.Current.masterVolume = Mathf.Clamp01(value);
+                AudioListener.volume = SaveSystem.Current.masterVolume;
+                SaveSystem.Save();
+            }
         }
 
         public static void Apply(AudioSource musicSource)
