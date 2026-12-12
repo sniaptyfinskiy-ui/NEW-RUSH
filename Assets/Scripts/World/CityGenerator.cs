@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using NeonRush.Systems;
 
 namespace NeonRush.World
 {
@@ -161,10 +162,13 @@ namespace NeonRush.World
                     new Vector3(3.2f, 3.2f, 0.1f), lampMaterial, false);
             }
 
-            BuildInterior(building.transform, size, position, "Building_" + gx + "_" + gz + "_" + index);
+            bool isHome = !downtown && !industrial && index == 0;
+            string buildingId = "Building_" + gx + "_" + gz + "_" + index;
+            int homePrice = 85000 + (Mathf.Abs(gx) + Mathf.Abs(gz)) * 12000;
+            BuildInterior(building.transform, size, position, buildingId, isHome, homePrice);
         }
 
-        private void BuildInterior(Transform building, Vector3 size, Vector3 worldPosition, string roomName)
+        private void BuildInterior(Transform building, Vector3 size, Vector3 worldPosition, string roomName, bool isHome, int homePrice)
         {
             GameObject interior = new GameObject(roomName + "_Interior");
             interior.transform.SetParent(transform, false);
@@ -209,14 +213,22 @@ namespace NeonRush.World
             insideDestination.transform.SetParent(interior.transform, false);
             insideDestination.transform.localPosition = new Vector3(0f, 0.12f, 0f);
 
-            CreatePortalTrigger(building, "EnterInterior", new Vector3(0f, 1.05f, size.z * 0.5f + 0.25f),
+            InteriorPortal entryPortal = CreatePortalTrigger(building, "EnterInterior", new Vector3(0f, 1.05f, size.z * 0.5f + 0.25f),
                 new Vector3(2.1f, 2.2f, 0.8f), insideDestination.transform, roomName);
+            if (isHome)
+            {
+                HomeProperty property = entryPortal.gameObject.AddComponent<HomeProperty>();
+                property.HomeId = roomName;
+                property.DisplayName = "Дом " + (Mathf.Abs(worldPosition.x).ToString("0") + "-" + Mathf.Abs(worldPosition.z).ToString("0"));
+                property.Price = homePrice;
+                entryPortal.Property = property;
+            }
 
             CreatePortalTrigger(interior.transform, "ExitInterior", new Vector3(0f, 1.05f, roomSize.z * 0.5f - 0.55f),
                 new Vector3(2.1f, 2.2f, 0.8f), outsideDestination.transform, "Street");
         }
 
-        private void CreatePortalTrigger(Transform parent, string name, Vector3 localPosition, Vector3 size, Transform destination, string locationName)
+        private InteriorPortal CreatePortalTrigger(Transform parent, string name, Vector3 localPosition, Vector3 size, Transform destination, string locationName)
         {
             GameObject trigger = new GameObject(name);
             trigger.transform.SetParent(parent, false);
@@ -230,6 +242,7 @@ namespace NeonRush.World
             InteriorPortal portal = trigger.AddComponent<InteriorPortal>();
             portal.Destination = destination;
             portal.LocationName = locationName;
+            return portal;
         }
 
         private Mesh BuildWindowMesh(Vector3 buildingSize, int floors)
@@ -319,6 +332,21 @@ namespace NeonRush.World
                 CreateCube("ParkingLine", transform, center + new Vector3(i * 2.2f, 0.105f, 0f),
                     new Vector3(0.08f, 0.02f, 7f), roadLine, false);
             }
+
+            CreateCube("GarageWorkshop", transform, center + new Vector3(0f, 2.2f, 12f),
+                new Vector3(18f, 4.4f, 5f), facadeB, false);
+            CreateCube("GarageDoor", transform, center + new Vector3(0f, 1.6f, 9.42f),
+                new Vector3(7f, 3.2f, 0.12f), lampMaterial, false);
+            GameObject serviceZone = new GameObject("GarageServiceZone");
+            serviceZone.transform.SetParent(transform, false);
+            serviceZone.transform.localPosition = center + new Vector3(0f, 1.8f, 0f);
+            BoxCollider serviceCollider = serviceZone.AddComponent<BoxCollider>();
+            serviceCollider.isTrigger = true;
+            serviceCollider.size = new Vector3(24f, 3.6f, 18f);
+            Rigidbody serviceBody = serviceZone.AddComponent<Rigidbody>();
+            serviceBody.isKinematic = true;
+            serviceBody.useGravity = false;
+            serviceZone.AddComponent<GarageServicePoint>();
         }
 
         private void BuildWaterfront(Vector3 center)
