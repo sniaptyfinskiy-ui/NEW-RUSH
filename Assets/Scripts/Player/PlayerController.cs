@@ -1,6 +1,7 @@
 using UnityEngine;
 using NeonRush.InputSystem;
 using NeonRush.Vehicles;
+using NeonRush.World;
 
 namespace NeonRush.Player
 {
@@ -11,6 +12,7 @@ namespace NeonRush.Player
         public float RotationSpeed = 12f;
         private CharacterController character;
         private VehicleController nearbyVehicle;
+        private InteriorPortal nearbyPortal;
         private bool driving;
         private Camera viewCamera;
 
@@ -30,6 +32,7 @@ namespace NeonRush.Player
             {
                 MobileInput.InteractPressed = false;
                 if (driving) ExitVehicle();
+                else if (nearbyPortal != null && nearbyPortal.Activate(transform)) nearbyPortal = null;
                 else if (nearbyVehicle != null) EnterVehicle(nearbyVehicle);
             }
 
@@ -63,12 +66,16 @@ namespace NeonRush.Player
 
         private void OnTriggerEnter(Collider other)
         {
+            InteriorPortal portal = other.GetComponentInParent<InteriorPortal>();
+            if (portal != null) nearbyPortal = portal;
             VehicleController vehicle = other.GetComponentInParent<VehicleController>();
             if (vehicle != null && !vehicle.IsPlayerControlled) nearbyVehicle = vehicle;
         }
 
         private void OnTriggerExit(Collider other)
         {
+            InteriorPortal portal = other.GetComponentInParent<InteriorPortal>();
+            if (portal != null && portal == nearbyPortal) nearbyPortal = null;
             VehicleController vehicle = other.GetComponentInParent<VehicleController>();
             if (vehicle != null && vehicle == nearbyVehicle && !driving) nearbyVehicle = null;
         }
