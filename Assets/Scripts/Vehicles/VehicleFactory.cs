@@ -127,6 +127,7 @@ namespace NeonRush.Vehicles
             VehicleController controller = root.AddComponent<VehicleController>();
             root.AddComponent<VehicleDamage>();
             root.AddComponent<DriftScoring>();
+            root.AddComponent<FuelSystem>();
             controller.Wheels = new WheelCollider[4];
             controller.WheelVisuals = new Transform[4];
 
