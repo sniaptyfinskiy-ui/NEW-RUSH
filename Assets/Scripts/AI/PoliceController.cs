@@ -22,6 +22,7 @@ namespace NeonRush.AI
                 blocked = hit.transform != Target && !hit.transform.IsChildOf(Target);
             }
             bool visible = delta.magnitude <= DetectRange && !blocked;
+            if (WantedSystem.Instance != null) WantedSystem.Instance.SetPlayerVisible(visible);
             if (visible) pursuing = true;
             if (!pursuing) return;
 
