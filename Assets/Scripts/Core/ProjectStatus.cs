@@ -1,5 +1,6 @@
 using UnityEngine;
 using NeonRush.Player;
+using NeonRush.Vehicles;
 
 namespace NeonRush.Core
 {
@@ -32,9 +33,12 @@ namespace NeonRush.Core
                 ? player.CurrentVehicle.transform.position
                 : player.transform.position;
             SaveSystem.Current.playerPosition = position;
-            if (player.IsDriving && player.CurrentVehicle != null)
+            VehicleController vehicle = player.IsDriving && player.CurrentVehicle != null
+                ? player.CurrentVehicle
+                : (VehicleSpawner.Instance != null ? VehicleSpawner.Instance.Current : null);
+            if (vehicle != null)
             {
-                FuelSystem fuel = player.CurrentVehicle.GetComponent<FuelSystem>();
+                FuelSystem fuel = vehicle.GetComponent<FuelSystem>();
                 if (fuel != null) SaveSystem.Current.vehicleFuel = fuel.FuelLitres;
             }
             SaveSystem.Save();
