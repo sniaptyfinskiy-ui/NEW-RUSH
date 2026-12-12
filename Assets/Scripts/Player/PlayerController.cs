@@ -58,6 +58,7 @@ namespace NeonRush.Player
 
         private void Update()
         {
+            if (Input.GetKeyDown(KeyCode.E)) MobileInput.InteractPressed = true;
             if (MobileInput.InteractPressed)
             {
                 MobileInput.InteractPressed = false;
