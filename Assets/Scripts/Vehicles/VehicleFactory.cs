@@ -11,6 +11,7 @@ namespace NeonRush.Vehicles
             VehicleDefinition profile = VehicleCatalog.Get(vehicleId);
             VehicleController vehicle = CreateBaseCar(position);
             vehicle.name = profile.DisplayName;
+            vehicle.VehicleId = profile.Id;
             vehicle.EngineTorque = profile.EngineTorque;
             vehicle.Body.mass = profile.Mass;
             vehicle.FrontWheelDrive = profile.FrontWheelDrive;
