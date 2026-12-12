@@ -38,6 +38,8 @@ namespace NeonRush.Vehicles
             entryTrigger.radius = 3.1f;
 
             var controller = root.AddComponent<VehicleController>();
+            root.AddComponent<VehicleDamage>();
+            root.AddComponent<DriftScoring>();
             controller.Wheels = new WheelCollider[4];
             controller.WheelVisuals = new Transform[4];
 
