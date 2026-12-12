@@ -38,6 +38,7 @@ namespace NeonRush.Player
                 {
                     if (GarageServicePoint.IsVehicleInServiceZone(nearbyVehicle)) return "ENTER — РЕМОНТ ₽2 500";
                     if (FuelStation.IsVehicleAtStation(nearbyVehicle)) return "ENTER — ЗАПРАВИТЬСЯ";
+                    if (CarMeetZone.NearbyZone != null) return "ENTER — АВТОСЛЁТ";
                     if (DriftEventZone.NearbyZone != null) return "ENTER — ДРИФТ-ЗАЕЗД";
                     if (DragRaceEvent.IsRacing) return "ДРЭГ-ЗАЕЗД — ФИНИШ";
                     return "ENTER — ВЫЙТИ ИЗ АВТО";
@@ -66,6 +67,8 @@ namespace NeonRush.Player
                         GarageServicePoint.Instance?.Repair(nearbyVehicle);
                     else if (FuelStation.IsVehicleAtStation(nearbyVehicle))
                         FuelStation.Instance?.Refuel(nearbyVehicle);
+                    else if (CarMeetZone.NearbyZone != null)
+                        CarMeetZone.NearbyZone.Register(nearbyVehicle);
                     else if (DriftEventZone.NearbyZone != null)
                         DriftEventZone.NearbyZone.ToggleEvent(nearbyVehicle);
                     else ExitVehicle();
