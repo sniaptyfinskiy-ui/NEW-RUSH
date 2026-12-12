@@ -116,8 +116,14 @@ namespace NeonRush.UI
             wantedText.text = stars > 0 ? "РОЗЫСК  " + new string('★', stars) : "";
             wantedText.color = new Color(1f, 0.22f, 0.18f);
             interactionText.text = player != null ? player.InteractionHint : "";
-            eventText.text = !string.IsNullOrEmpty(DriftEventZone.Status) ? DriftEventZone.Status :
-                !string.IsNullOrEmpty(DragRaceEvent.Status) ? DragRaceEvent.Status : CarMeetZone.Status;
+            if (DragRaceEvent.IsRacing || Time.unscaledTime < DragRaceEvent.StatusUntil)
+                eventText.text = DragRaceEvent.Status;
+            else if (Time.unscaledTime < DriftEventZone.StatusUntil)
+                eventText.text = DriftEventZone.Status;
+            else if (Time.unscaledTime < CarMeetZone.StatusUntil)
+                eventText.text = CarMeetZone.Status;
+            else
+                eventText.text = "";
 
             if (MobileInput.MenuPressed)
             {
@@ -181,11 +187,18 @@ namespace NeonRush.UI
             mapRect.sizeDelta = new Vector2(560, 460);
             Image background = map.AddComponent<Image>();
             background.color = new Color(0.08f, 0.12f, 0.15f, 1f);
-            for (int i = 1; i < 6; i++)
-            {
-                MakeMapRoad(mapRect, true, i / 6f);
-                MakeMapRoad(mapRect, false, i / 6f);
-            }
+            MakeMapRoad(mapRect, true, -42f);
+            MakeMapRoad(mapRect, true, 0f);
+            MakeMapRoad(mapRect, true, 42f);
+            MakeMapRoad(mapRect, false, -42f);
+            MakeMapRoad(mapRect, false, 0f);
+            MakeMapRoad(mapRect, false, 42f);
+
+            AddMapMarker(mapRect, "ГАРАЖ", new Vector3(-84f, 0f, 0f), new Color(0.15f, 0.72f, 1f));
+            AddMapMarker(mapRect, "АЗС", new Vector3(-84f, 0f, -42f), new Color(1f, 0.7f, 0.12f));
+            AddMapMarker(mapRect, "ДРИФТ", new Vector3(0f, 0f, -82f), new Color(0.9f, 0.22f, 0.82f));
+            AddMapMarker(mapRect, "ДРЭГ", new Vector3(84f, 0f, 0f), new Color(1f, 0.28f, 0.2f));
+            AddMapMarker(mapRect, "АВТОСЛЁТ", new Vector3(0f, 0f, 72f), new Color(0.25f, 0.92f, 0.58f));
             GameObject marker = new GameObject("PlayerMapMarker");
             marker.transform.SetParent(mapRect, false);
             mapMarker = marker.AddComponent<RectTransform>();
@@ -197,15 +210,31 @@ namespace NeonRush.UI
             mapPanel.SetActive(false);
         }
 
-        private void MakeMapRoad(RectTransform parent, bool vertical, float normalized)
+        private void MakeMapRoad(RectTransform parent, bool vertical, float worldCoordinate)
         {
             GameObject road = new GameObject("MapRoad");
             road.transform.SetParent(parent, false);
             RectTransform rect = road.AddComponent<RectTransform>();
-            rect.anchorMin = rect.anchorMax = vertical ? new Vector2(normalized, 0.5f) : new Vector2(0.5f, normalized);
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = vertical
+                ? new Vector2(worldCoordinate * 2.2f, 0f)
+                : new Vector2(0f, worldCoordinate * 2.2f);
             rect.sizeDelta = vertical ? new Vector2(12, 460) : new Vector2(560, 12);
             Image image = road.AddComponent<Image>();
             image.color = new Color(0.28f, 0.34f, 0.38f, 1f);
+        }
+
+        private void AddMapMarker(RectTransform parent, string label, Vector3 worldPosition, Color color)
+        {
+            GameObject marker = new GameObject("MapMarker_" + label);
+            marker.transform.SetParent(parent, false);
+            RectTransform rect = marker.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = new Vector2(0.5f, 0.5f);
+            rect.anchoredPosition = new Vector2(worldPosition.x * 2.2f, worldPosition.z * 2.2f);
+            rect.sizeDelta = new Vector2(18f, 18f);
+            Image image = marker.AddComponent<Image>();
+            image.color = color;
+            MakeText(marker.transform, label, new Vector2(0.5f, 1.2f), new Vector2(120f, 24f), 13, TextAnchor.MiddleCenter);
         }
 
         private void UpdateMapMarker()
