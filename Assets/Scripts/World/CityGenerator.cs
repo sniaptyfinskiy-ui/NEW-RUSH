@@ -206,6 +206,7 @@ namespace NeonRush.World
             interiorLight.type = LightType.Point;
             interiorLight.range = 16f;
             interiorLight.intensity = 1.1f;
+            interiorLight.enabled = false;
 
             GameObject outsideDestination = new GameObject("OutsideDestination");
             outsideDestination.transform.SetParent(building, false);
@@ -217,6 +218,7 @@ namespace NeonRush.World
 
             InteriorPortal entryPortal = CreatePortalTrigger(building, "EnterInterior", new Vector3(0f, 1.05f, size.z * 0.5f + 0.25f),
                 new Vector3(2.1f, 2.2f, 0.8f), insideDestination.transform, roomName);
+            entryPortal.RoomLights = interior.GetComponentsInChildren<Light>();
             if (isHome)
             {
                 HomeProperty property = entryPortal.gameObject.AddComponent<HomeProperty>();
@@ -226,8 +228,9 @@ namespace NeonRush.World
                 entryPortal.Property = property;
             }
 
-            CreatePortalTrigger(interior.transform, "ExitInterior", new Vector3(0f, 1.05f, roomSize.z * 0.5f - 0.55f),
+            InteriorPortal exitPortal = CreatePortalTrigger(interior.transform, "ExitInterior", new Vector3(0f, 1.05f, roomSize.z * 0.5f - 0.55f),
                 new Vector3(2.1f, 2.2f, 0.8f), outsideDestination.transform, "Street");
+            exitPortal.RoomLights = interior.GetComponentsInChildren<Light>();
         }
 
         private InteriorPortal CreatePortalTrigger(Transform parent, string name, Vector3 localPosition, Vector3 size, Transform destination, string locationName)
