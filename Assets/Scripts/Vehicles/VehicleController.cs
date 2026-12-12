@@ -165,7 +165,9 @@ namespace NeonRush.Vehicles
             }
 
             float rpmFactor = Mathf.Clamp01(1f - Mathf.Pow((engineRPM / MaxRPM) - 0.72f, 2f));
-            float torque = EngineTorque * Mathf.Lerp(0.65f, 1f, rpmFactor) * ratio * FinalDrive * throttleInput;
+            VehicleDamage damageState = GetComponent<VehicleDamage>();
+            float condition = damageState != null ? damageState.PerformanceMultiplier : 1f;
+            float torque = EngineTorque * condition * Mathf.Lerp(0.65f, 1f, rpmFactor) * ratio * FinalDrive * throttleInput;
             int drivenCount = AllWheelDrive ? Wheels.Length : Mathf.Max(1, Wheels.Length - 2);
             float perWheelTorque = torque / drivenCount;
 
