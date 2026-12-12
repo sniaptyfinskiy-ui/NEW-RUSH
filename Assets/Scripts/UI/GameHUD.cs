@@ -78,7 +78,7 @@ namespace NeonRush.UI
             MakeTouchButton(controls, "CAM", TouchAction.Camera, new Vector2(0.92f, 0.82f), new Vector2(112, 72));
             MakeTouchButton(controls, "PHOTO", TouchAction.Photo, new Vector2(0.66f, 0.82f), new Vector2(124, 72));
             MakeTouchButton(controls, "CAPTURE", TouchAction.Capture, new Vector2(0.51f, 0.82f), new Vector2(132, 72));
-            MakeTouchButton(controls, "MAP", TouchAction.Map, new Vector2(0.80f, 0.91f), new Vector2(112, 64));
+            MakeTouchButton(controls, "MAP", TouchAction.Map, new Vector2(0.22f, 0.91f), new Vector2(112, 64));
             MakeTouchButton(controls, "MENU", TouchAction.Menu, new Vector2(0.08f, 0.91f), new Vector2(120, 64));
 
             BuildPausePanel(canvas.transform);
@@ -143,7 +143,7 @@ namespace NeonRush.UI
             MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.40f), CycleGraphics);
             MakeActionButton(pausePanel.transform, "РАЗРЕШЕНИЕ", new Vector2(0.5f, 0.27f), CycleResolution);
             MakeActionButton(pausePanel.transform, "ЗВУК", new Vector2(0.5f, 0.14f), ToggleEffects);
-            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.01f), SaveGame);
+            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.07f), SaveGame);
             pausePanel.SetActive(false);
         }
 
@@ -169,7 +169,7 @@ namespace NeonRush.UI
             mapMarker.sizeDelta = new Vector2(22, 22);
             Image markerImage = marker.AddComponent<Image>();
             markerImage.color = new Color(0.1f, 0.85f, 1f, 1f);
-            MakeText(mapPanel.transform, "ВАШЕ ПОЛОЖЕНИЕ", new Vector2(0.5f, 0.08f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
+            MakeText(mapPanel.transform, "ВАШЕ ПОЛОЖЕНИЕ", new Vector2(0.5f, 0.16f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
             MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.08f), () => mapPanel.SetActive(false));
             mapPanel.SetActive(false);
         }
