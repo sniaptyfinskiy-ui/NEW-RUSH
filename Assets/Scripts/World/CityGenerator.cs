@@ -368,8 +368,8 @@ namespace NeonRush.World
 
         private void BuildFuelStation(Vector3 center)
         {
-            CreateCube("FuelStationAccess", transform, center + new Vector3(0f, 0.02f, BlockSize * 0.5f),
-                new Vector3(12f, 0.12f, BlockSize), asphalt, false);
+            CreateCube("FuelStationAccess", transform, center + new Vector3(10.5f, 0.02f, 0f),
+                new Vector3(21f, 0.12f, RoadWidth), asphalt, false);
             CreateCube("FuelStationLot", transform, center + new Vector3(0f, 0.04f, 0f),
                 new Vector3(24f, 0.12f, 18f), asphalt, false);
             CreateCube("FuelStationCanopy", transform, center + new Vector3(0f, 4.1f, 0f),
