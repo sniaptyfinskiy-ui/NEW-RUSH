@@ -77,6 +77,7 @@ namespace NeonRush.UI
             MakeTouchButton(controls, "ENTER", TouchAction.Interact, new Vector2(0.48f, 0.13f), new Vector2(150, 76));
             MakeTouchButton(controls, "CAM", TouchAction.Camera, new Vector2(0.92f, 0.82f), new Vector2(112, 72));
             MakeTouchButton(controls, "PHOTO", TouchAction.Photo, new Vector2(0.66f, 0.82f), new Vector2(124, 72));
+            MakeTouchButton(controls, "CAPTURE", TouchAction.Capture, new Vector2(0.51f, 0.82f), new Vector2(132, 72));
             MakeTouchButton(controls, "MAP", TouchAction.Map, new Vector2(0.80f, 0.91f), new Vector2(112, 64));
             MakeTouchButton(controls, "MENU", TouchAction.Menu, new Vector2(0.08f, 0.91f), new Vector2(120, 64));
 
@@ -116,8 +117,17 @@ namespace NeonRush.UI
             {
                 MobileInput.PhotoPressed = false;
                 PhotoModeController.Toggle();
-                drivingControls.alpha = PhotoModeController.IsActive ? 0.22f : 1f;
-                statusText.text = PhotoModeController.IsActive ? "PHOTO MODE  •  DRAG TO ORBIT  •  PHOTO TO EXIT" : "NEON RUSH  •  OFFLINE";
+                drivingControls.alpha = PhotoModeController.IsActive ? 0.45f : 1f;
+                statusText.text = PhotoModeController.IsActive ? "PHOTO MODE  •  DRAG TO ORBIT  •  CAPTURE / PHOTO" : "NEON RUSH  •  OFFLINE";
+            }
+            if (MobileInput.CapturePressed)
+            {
+                MobileInput.CapturePressed = false;
+                if (PhotoModeController.IsActive)
+                {
+                    PhotoModeController.CaptureScreenshot();
+                    statusText.text = "СНИМОК СОХРАНЁН В ПАПКУ ПРИЛОЖЕНИЯ";
+                }
             }
             if (Input.GetKeyDown(KeyCode.Escape)) SetPaused(!paused);
             UpdateMapMarker();
