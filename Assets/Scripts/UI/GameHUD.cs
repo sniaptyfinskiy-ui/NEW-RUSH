@@ -15,6 +15,7 @@ namespace NeonRush.UI
         private Text speedText;
         private Text gearText;
         private Text rpmText;
+        private Text fuelText;
         private Text cashText;
         private Text statusText;
         private Text wantedText;
@@ -53,6 +54,7 @@ namespace NeonRush.UI
             speedText = MakeText(canvas.transform, "000 km/h", new Vector2(0.86f, 0.91f), new Vector2(280, 76), 42, TextAnchor.MiddleRight);
             gearText = MakeText(canvas.transform, "D1", new Vector2(0.86f, 0.84f), new Vector2(100, 46), 25, TextAnchor.MiddleRight);
             rpmText = MakeText(canvas.transform, "RPM 0850", new Vector2(0.86f, 0.80f), new Vector2(220, 38), 18, TextAnchor.MiddleRight);
+            fuelText = MakeText(canvas.transform, "FUEL 55 L", new Vector2(0.86f, 0.76f), new Vector2(220, 36), 17, TextAnchor.MiddleRight);
             cashText = MakeText(canvas.transform, "₽ 25 000", new Vector2(0.87f, 0.97f), new Vector2(260, 38), 18, TextAnchor.MiddleRight);
             statusText = MakeText(canvas.transform, "NEON RUSH  •  OFFLINE", new Vector2(0.5f, 0.97f), new Vector2(420, 38), 16, TextAnchor.MiddleCenter);
             wantedText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.91f), new Vector2(300, 42), 22, TextAnchor.MiddleCenter);
@@ -95,6 +97,12 @@ namespace NeonRush.UI
                 speedText.text = Mathf.RoundToInt(car.SpeedKmh).ToString("000") + " km/h";
                 gearText.text = car.CurrentGear < 0 ? "R" : "D" + car.CurrentGear;
                 rpmText.text = "RPM " + Mathf.RoundToInt(car.EngineRPM).ToString("0000");
+                FuelSystem fuel = car.GetComponent<FuelSystem>();
+                if (fuel != null)
+                {
+                    fuelText.text = "FUEL " + fuel.FuelLitres.ToString("0.0") + " L";
+                    fuelText.color = fuel.FuelPercent < 0.15f ? new Color(1f, 0.3f, 0.2f) : Color.white;
+                }
             }
             cashText.text = "₽ " + SaveSystem.Cash.ToString("N0");
             int stars = WantedSystem.Instance != null ? WantedSystem.Instance.Stars : 0;
