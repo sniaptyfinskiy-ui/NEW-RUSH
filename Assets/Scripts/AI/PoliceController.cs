@@ -19,11 +19,11 @@ namespace NeonRush.AI
         private int patrolIndex;
         private Light redLight;
         private Light blueLight;
-        private Renderer bodyRenderer;
+        private Renderer redLampRenderer;
+        private Renderer blueLampRenderer;
 
         private void Start()
         {
-            bodyRenderer = GetComponent<Renderer>();
             CreateSirenLights();
         }
 
@@ -107,7 +107,11 @@ namespace NeonRush.AI
                 material.EnableKeyword("_EMISSION");
                 material.SetColor("_EmissionColor", color * 1.8f);
             }
-            lamp.GetComponent<Renderer>().sharedMaterial = material;
+            Renderer lampRenderer = lamp.GetComponent<Renderer>();
+            lampRenderer.sharedMaterial = material;
+            lampRenderer.enabled = false;
+            if (lightName.Contains("Red")) redLampRenderer = lampRenderer;
+            else blueLampRenderer = lampRenderer;
             Light light = lamp.AddComponent<Light>();
             light.type = LightType.Point;
             light.color = color;
@@ -121,8 +125,12 @@ namespace NeonRush.AI
             if (redLight == null || blueLight == null) return;
             bool active = pursuing && WantedSystem.Instance != null && WantedSystem.Instance.Stars > 0;
             float pulse = Mathf.Sin(Time.time * 14f) > 0f ? 1f : 0f;
-            redLight.intensity = active && pulse > 0f ? 2.8f : 0f;
-            blueLight.intensity = active && pulse <= 0f ? 2.8f : 0f;
+            bool redActive = active && pulse > 0f;
+            bool blueActive = active && pulse <= 0f;
+            redLight.intensity = redActive ? 2.8f : 0f;
+            blueLight.intensity = blueActive ? 2.8f : 0f;
+            if (redLampRenderer != null) redLampRenderer.enabled = redActive;
+            if (blueLampRenderer != null) blueLampRenderer.enabled = blueActive;
         }
     }
 }
