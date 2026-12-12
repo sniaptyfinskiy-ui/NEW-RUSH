@@ -1,42 +1,50 @@
 # Build Status
 
 ## Current repository state
-The repository contains an initial Unity 6 project skeleton, C# gameplay foundation and an Editor bootstrap that generates the startup scene and Android build settings.
+
+The repository contains a Unity 6 project skeleton and an expanding C# source prototype. The Editor setup script creates the URP asset, startup scene and Android ARM64 player settings. A custom Android build entry point and a manual GitHub Actions workflow are included.
 
 Implemented in source:
-- Unity project version and package manifest (URP + uGUI).
-- Editor bootstrap that creates the Main scene and Android ARM64 player settings.
-- Runtime scene bootstrap.
-- Procedural blockout city roads and buildings.
-- Starter sedan assembled from primitive geometry.
-- WheelCollider-based starter vehicle controller.
-- Player CharacterController and vehicle entry/exit trigger.
-- Switchable first-/third-person camera rig.
-- Basic mobile touch HUD and keyboard fallback.
-- Local PlayerPrefs save helpers and autosave hook.
-- Lightweight traffic movement and traffic spawner.
-- Basic pedestrian waypoint movement.
-- Police line-of-sight pursuit foundation and wanted-level timer.
-- Basic drift slip detection and score counter.
-- Collision damage/debris foundation.
-- Weather/day-night controller.
-- Graphics, audio and garage settings/service helpers.
+- Unity 6.0.40f1 project and URP 17 package manifest.
+- Editor bootstrap that creates the Main scene and assigns the URP pipeline.
+- Android ARM64, landscape, IL2CPP player configuration.
+- Runtime scene bootstrap and procedural city generation.
+- Road grid, crosswalks, sidewalks, street furniture, buildings and placeholder interiors.
+- Enterable buildings, persistent home ownership and purchase prompts.
+- Starter vehicle plus compact, sport and off-road vehicle profiles.
+- WheelCollider vehicle controller, automatic reverse selection, drivetrain profiles, braking and tire grip.
+- Wet-weather tire grip, rain particles, day/night lighting and fog.
+- Procedural engine audio, automatic headlights, brake lights and reverse lights.
+- Vehicle fuel, refueling station, damage response and repair garage.
+- Player movement, vehicle entry/exit, touch controls and keyboard fallback.
+- First-person, chase and photo camera modes with screenshot capture.
+- Garage UI, vehicle purchase/selection, persistent engine/tire/suspension upgrades and paint selection.
+- Local JSON save data for player and vehicle positions, cash, ownership, upgrades, fuel, weather and settings.
+- Traffic vehicles, traffic signals, pedestrian waypoint movement and police patrol/pursuit.
+- Wanted level, car meet, drift challenge and timed drag race.
+- HUD, city map with service/event locations, pause menu and graphics/audio controls.
+- GitHub Actions workflow for a manual Android APK build, plus Unity Build Automation instructions.
 
 ## Not yet implemented or validated
-- This is not a finished game and no APK exists yet.
-- Current car, traffic and city are blockout geometry, not production-quality vehicle or environment assets.
-- No polished licensed AvtoVAZ or European vehicle models/interiors have been integrated.
-- Building interiors and usable house/shop systems are not yet implemented.
-- Traffic routing, pedestrian avoidance, complete police/wanted gameplay and crime triggers need further work.
-- Vehicle tire model, drift tuning, realistic deformation and detachable body panels need further development.
-- Garage UI, economy, house ownership, events, photo mode, complete graphics menu and music stations need integration.
+
 - No Unity Editor compile has been run in this environment.
-- No Android APK has been built or tested on a device.
+- No Android APK has been produced, installed or tested.
+- All vehicles, buildings, interiors, police and traffic visuals are procedural blockout geometry, not production-quality 3D assets.
+- Vehicle physics, damage, AI navigation, collision response and event balancing need in-Editor playtesting.
+- Pedestrian avoidance, traffic lane-changing, robust police navigation and full wanted gameplay need further development.
+- The city map is a functional location overview, not a navigation/routing system.
+- No production music, voice acting, licensed vehicle models or authored environment packs are included.
+- CPU/GPU/memory use, thermals and frame rate have not been profiled on Android hardware.
+- The GitHub Actions build requires Unity activation secrets. Unity Build Automation must be connected to the repository before it can build.
 
 ## Next technical gates
-1. Connect this repository to Unity Build Automation using docs/CLOUD_BUILD.md.
+
+1. Configure Unity Build Automation or add the required GameCI Unity license secrets.
 2. Run the first Android ARM64 Development APK build.
-3. Fix compiler/import/build errors from the actual Unity cloud log.
-4. Install and test the APK on a physical Android device.
-5. Replace blockout assets with original or properly licensed production assets.
-6. Continue implementation until all release criteria are met.
+3. Fix compiler, import and Android toolchain errors from the real build log.
+4. Install the APK on a physical Android device and test startup, driving, controls, cameras, saving and offline operation.
+5. Profile performance and fix device-specific problems.
+6. Replace blockout geometry with original or properly licensed production assets.
+7. Continue implementation until all release criteria are met.
+
+A source feature is not considered complete until it has been built and tested. An APK is not considered ready until installation and device checks pass.
