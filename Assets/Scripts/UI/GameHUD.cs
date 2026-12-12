@@ -35,6 +35,8 @@ namespace NeonRush.UI
         private RectTransform mapMarker;
         private Text[] vehicleActionTexts;
         private RectTransform vehicleMapMarker;
+        private RectTransform waypointMapMarker;
+        private Text navigationText;
         private CanvasGroup drivingControls;
         private bool paused;
 
@@ -68,6 +70,7 @@ namespace NeonRush.UI
             wantedText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.91f), new Vector2(300, 42), 22, TextAnchor.MiddleCenter);
             interactionText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.29f), new Vector2(560, 56), 20, TextAnchor.MiddleCenter);
             eventText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.87f), new Vector2(700, 42), 18, TextAnchor.MiddleCenter);
+            navigationText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.81f), new Vector2(420, 34), 16, TextAnchor.MiddleCenter);
 
             GameObject controlsRoot = new GameObject("DrivingControls");
             RectTransform controlsRect = controlsRoot.AddComponent<RectTransform>();
@@ -129,6 +132,8 @@ namespace NeonRush.UI
                 eventText.text = CarMeetZone.Status;
             else
                 eventText.text = "";
+
+            UpdateNavigationText();
 
             if (MobileInput.MenuPressed)
             {
@@ -193,6 +198,9 @@ namespace NeonRush.UI
             mapRect.sizeDelta = new Vector2(560, 460);
             Image background = map.AddComponent<Image>();
             background.color = new Color(0.08f, 0.12f, 0.15f, 1f);
+            MapClickHandler mapClickHandler = map.AddComponent<MapClickHandler>();
+            mapClickHandler.MapRect = mapRect;
+            mapClickHandler.OnMapClicked += SetWaypointFromMap;
             MakeMapRoad(mapRect, true, -42f);
             MakeMapRoad(mapRect, true, 0f);
             MakeMapRoad(mapRect, true, 42f);
@@ -211,6 +219,7 @@ namespace NeonRush.UI
             mapMarker.sizeDelta = new Vector2(22, 22);
             Image markerImage = marker.AddComponent<Image>();
             markerImage.color = new Color(0.1f, 0.85f, 1f, 1f);
+            markerImage.raycastTarget = false;
 
             GameObject vehicleMarker = new GameObject("OwnedVehicleMapMarker");
             vehicleMarker.transform.SetParent(mapRect, false);
@@ -218,10 +227,48 @@ namespace NeonRush.UI
             vehicleMapMarker.sizeDelta = new Vector2(16f, 16f);
             Image vehicleMarkerImage = vehicleMarker.AddComponent<Image>();
             vehicleMarkerImage.color = new Color(1f, 0.72f, 0.12f, 1f);
+            vehicleMarkerImage.raycastTarget = false;
 
-            MakeText(mapPanel.transform, "ГОЛУБОЙ — ИГРОК   /   ЖЁЛТЫЙ — АВТО", new Vector2(0.5f, 0.16f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
+            GameObject waypointMarker = new GameObject("WaypointMapMarker");
+            waypointMarker.transform.SetParent(mapRect, false);
+            waypointMapMarker = waypointMarker.AddComponent<RectTransform>();
+            waypointMapMarker.sizeDelta = new Vector2(20f, 20f);
+            Image waypointImage = waypointMarker.AddComponent<Image>();
+            waypointImage.color = new Color(1f, 0.22f, 0.14f, 1f);
+            waypointImage.raycastTarget = false;
+            waypointMapMarker.gameObject.SetActive(MapWaypoint.IsSet);
+
+            MakeText(mapPanel.transform, "ГОЛУБОЙ — ИГРОК  /  ЖЁЛТЫЙ — АВТО  /  КРАСНЫЙ — ЦЕЛЬ", new Vector2(0.5f, 0.16f), new Vector2(560, 42), 15, TextAnchor.MiddleCenter);
             MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.08f), () => mapPanel.SetActive(false));
             mapPanel.SetActive(false);
+        }
+
+        private void SetWaypointFromMap(Vector2 localPoint)
+        {
+            Vector3 target = new Vector3(
+                Mathf.Clamp(localPoint.x / 2.2f, -100f, 100f),
+                0f,
+                Mathf.Clamp(localPoint.y / 2.2f, -90f, 90f));
+            MapWaypoint.Set(target);
+            if (mapPanel != null) mapPanel.SetActive(false);
+            if (statusText != null) statusText.text = "ЦЕЛЬ УСТАНОВЛЕНА";
+        }
+
+        private void UpdateNavigationText()
+        {
+            if (navigationText == null) return;
+            if (!MapWaypoint.IsSet || player == null)
+            {
+                navigationText.text = "";
+                return;
+            }
+
+            Vector3 currentPosition = player.IsDriving && player.CurrentVehicle != null
+                ? player.CurrentVehicle.transform.position
+                : player.transform.position;
+            Vector3 delta = MapWaypoint.Position - currentPosition;
+            delta.y = 0f;
+            navigationText.text = "ЦЕЛЬ  •  " + delta.magnitude.ToString("0") + " м";
         }
 
         private void MakeMapRoad(RectTransform parent, bool vertical, float worldCoordinate)
@@ -236,6 +283,7 @@ namespace NeonRush.UI
             rect.sizeDelta = vertical ? new Vector2(12, 460) : new Vector2(560, 12);
             Image image = road.AddComponent<Image>();
             image.color = new Color(0.28f, 0.34f, 0.38f, 1f);
+            image.raycastTarget = false;
         }
 
         private void AddMapMarker(RectTransform parent, string label, Vector3 worldPosition, Color color)
@@ -248,6 +296,7 @@ namespace NeonRush.UI
             rect.sizeDelta = new Vector2(18f, 18f);
             Image image = marker.AddComponent<Image>();
             image.color = color;
+            image.raycastTarget = false;
             MakeText(marker.transform, label, new Vector2(0.5f, 1.2f), new Vector2(120f, 24f), 13, TextAnchor.MiddleCenter);
         }
 
@@ -259,6 +308,18 @@ namespace NeonRush.UI
             mapMarker.anchoredPosition = new Vector2(Mathf.Clamp(position.x * 2.2f, -250f, 250f), Mathf.Clamp(position.z * 2.2f, -205f, 205f));
 
             VehicleController ownedVehicle = VehicleSpawner.Instance != null ? VehicleSpawner.Instance.Current : null;
+            if (waypointMapMarker != null)
+            {
+                bool hasWaypoint = MapWaypoint.IsSet;
+                waypointMapMarker.gameObject.SetActive(hasWaypoint);
+                if (hasWaypoint)
+                {
+                    Vector3 target = MapWaypoint.Position;
+                    waypointMapMarker.anchoredPosition = new Vector2(
+                        Mathf.Clamp(target.x * 2.2f, -250f, 250f),
+                        Mathf.Clamp(target.z * 2.2f, -205f, 205f));
+                }
+            }
             if (vehicleMapMarker != null)
             {
                 vehicleMapMarker.gameObject.SetActive(ownedVehicle != null);
