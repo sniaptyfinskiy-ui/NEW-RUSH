@@ -19,6 +19,8 @@ namespace NeonRush.Vehicles
             Player = player;
             Current = initialVehicle;
             cameraRig = Camera.main != null ? Camera.main.GetComponent<CameraRig>() : null;
+            if (Player != null && Current != null && Vector3.Distance(Player.transform.position, Current.transform.position) < 4.5f)
+                Player.RegisterVehicle(Current);
         }
 
         public bool SpawnSelectedVehicle()
