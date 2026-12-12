@@ -72,6 +72,8 @@ namespace NeonRush.Vehicles
             ConfigureWheels();
         }
 
+        public void RefreshWheelSetup() => ConfigureWheels();
+
         private void ConfigureWheels()
         {
             if (Wheels == null) return;
