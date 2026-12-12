@@ -364,6 +364,7 @@ namespace NeonRush.UI
 
         private void OpenGarage()
         {
+            paused = false;
             pausePanel.SetActive(false);
             tuningPanel.SetActive(false);
             garagePanel.SetActive(true);
@@ -371,6 +372,7 @@ namespace NeonRush.UI
             drivingControls.interactable = false;
             drivingControls.blocksRaycasts = false;
             Time.timeScale = 0f;
+            AudioListener.pause = true;
         }
 
         private void CloseGarage()
@@ -395,7 +397,12 @@ namespace NeonRush.UI
 
         private void SetPaused(bool value)
         {
-            if (value) PhotoModeController.SetActive(false);
+            if (value)
+            {
+                PhotoModeController.SetActive(false);
+                garagePanel.SetActive(false);
+                tuningPanel.SetActive(false);
+            }
             paused = value;
             pausePanel.SetActive(paused);
             if (paused) mapPanel.SetActive(false);
@@ -403,6 +410,7 @@ namespace NeonRush.UI
             drivingControls.interactable = !paused;
             drivingControls.blocksRaycasts = !paused;
             Time.timeScale = paused ? 0f : 1f;
+            AudioListener.pause = paused;
         }
 
         private void Resume() => SetPaused(false);
