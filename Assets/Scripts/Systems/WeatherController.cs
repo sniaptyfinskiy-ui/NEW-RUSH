@@ -15,6 +15,8 @@ namespace NeonRush.Systems
         private ParticleSystem rainParticles;
         private Light[] streetLights;
         private Transform weatherFollowTarget;
+        private float weatherTimer;
+        private float nextWeatherChange = 300f;
 
         private void Awake()
         {
@@ -25,6 +27,7 @@ namespace NeonRush.Systems
         {
             TimeOfDay = SaveSystem.Current.timeOfDay;
             Rain = SaveSystem.Current.rain;
+            nextWeatherChange = Random.Range(210f, 420f);
             if (Sun == null)
             {
                 GameObject lightObject = new GameObject("Sun");
@@ -60,6 +63,13 @@ namespace NeonRush.Systems
         private void Update()
         {
             TimeOfDay = (TimeOfDay + Time.deltaTime * 0.02f) % 24f;
+            weatherTimer += Time.deltaTime;
+            if (weatherTimer >= nextWeatherChange)
+            {
+                weatherTimer = 0f;
+                nextWeatherChange = Random.Range(210f, 420f);
+                SetRain(!Rain);
+            }
             Wetness = Mathf.MoveTowards(Wetness, Rain ? 1f : 0f, Time.deltaTime * (Rain ? 0.08f : 0.025f));
 
             if (weatherFollowTarget == null && Camera.main != null) weatherFollowTarget = Camera.main.transform;
