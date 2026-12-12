@@ -20,6 +20,10 @@ namespace NeonRush.Core
         public float resolutionScale = 1f;
         public float timeOfDay = 15f;
         public float vehicleFuel = 55f;
+        public int engineUpgrade;
+        public int tireUpgrade;
+        public int suspensionUpgrade;
+        public int paintIndex;
         public bool rain;
     }
 
