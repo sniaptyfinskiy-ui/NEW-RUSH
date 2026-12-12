@@ -10,6 +10,8 @@ namespace NeonRush.Vehicles
         private Light[] headlights;
         private Light[] brakeLights;
         private Light[] reverseLights;
+        private Light[] leftIndicators;
+        private Light[] rightIndicators;
         private bool manualLights;
 
         public bool ManualLights => manualLights;
@@ -38,6 +40,20 @@ namespace NeonRush.Vehicles
                 CreateLight("ReverseLight_Right", LightType.Point, Color.white,
                     new Vector3(0.42f, 0.82f, -2.2f), 2.5f, 1.1f, 0f)
             };
+            leftIndicators = new[]
+            {
+                CreateLight("Indicator_Front_Left", LightType.Point, new Color(1f, 0.48f, 0.04f),
+                    new Vector3(-0.76f, 0.82f, 2.14f), 2.2f, 1.4f, 0f),
+                CreateLight("Indicator_Rear_Left", LightType.Point, new Color(1f, 0.48f, 0.04f),
+                    new Vector3(-0.76f, 0.82f, -2.2f), 2.2f, 1.4f, 0f)
+            };
+            rightIndicators = new[]
+            {
+                CreateLight("Indicator_Front_Right", LightType.Point, new Color(1f, 0.48f, 0.04f),
+                    new Vector3(0.76f, 0.82f, 2.14f), 2.2f, 1.4f, 0f),
+                CreateLight("Indicator_Rear_Right", LightType.Point, new Color(1f, 0.48f, 0.04f),
+                    new Vector3(0.76f, 0.82f, -2.2f), 2.2f, 1.4f, 0f)
+            };
         }
 
         private void Update()
@@ -50,6 +66,9 @@ namespace NeonRush.Vehicles
             SetLights(headlights, manualLights || automaticNight);
             SetLights(brakeLights, vehicle != null && vehicle.BrakeInput > 0.08f);
             SetLights(reverseLights, vehicle != null && vehicle.CurrentGear < 0);
+            bool blink = Mathf.Repeat(Time.time, 0.8f) < 0.4f;
+            SetLights(leftIndicators, vehicle != null && vehicle.SteeringInput < -0.72f && blink);
+            SetLights(rightIndicators, vehicle != null && vehicle.SteeringInput > 0.72f && blink);
         }
 
         public void ToggleLights()
