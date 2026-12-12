@@ -27,7 +27,7 @@ namespace NeonRush.Core
             gameObject.AddComponent<WantedSystem>();
             gameObject.AddComponent<ProjectStatus>();
 
-            VehicleController car = VehicleFactory.CreateStarterCar(new Vector3(0f, 0.05f, 0f));
+            VehicleController car = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, new Vector3(0f, 0.05f, 0f));
 
             GameObject playerObject = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             playerObject.name = "Player_нона";
@@ -50,6 +50,9 @@ namespace NeonRush.Core
             if (rig == null) rig = camera.gameObject.AddComponent<CameraRig>();
             rig.Player = player;
             rig.Vehicle = car;
+
+            VehicleSpawner vehicleSpawner = gameObject.AddComponent<VehicleSpawner>();
+            vehicleSpawner.Initialize(player, car);
 
             TrafficSpawner traffic = gameObject.AddComponent<TrafficSpawner>();
             traffic.VehicleCount = 12;
