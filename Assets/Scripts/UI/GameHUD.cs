@@ -75,6 +75,7 @@ namespace NeonRush.UI
             MakeTouchButton(controls, "HANDBRAKE", TouchAction.Handbrake, new Vector2(0.63f, 0.14f), new Vector2(145, 78));
             MakeTouchButton(controls, "ENTER", TouchAction.Interact, new Vector2(0.48f, 0.13f), new Vector2(150, 76));
             MakeTouchButton(controls, "CAM", TouchAction.Camera, new Vector2(0.92f, 0.82f), new Vector2(112, 72));
+            MakeTouchButton(controls, "PHOTO", TouchAction.Photo, new Vector2(0.66f, 0.82f), new Vector2(124, 72));
             MakeTouchButton(controls, "MAP", TouchAction.Map, new Vector2(0.80f, 0.91f), new Vector2(112, 64));
             MakeTouchButton(controls, "MENU", TouchAction.Menu, new Vector2(0.08f, 0.91f), new Vector2(120, 64));
 
@@ -110,19 +111,28 @@ namespace NeonRush.UI
                 MobileInput.MapPressed = false;
                 mapPanel.SetActive(!mapPanel.activeSelf);
             }
+            if (MobileInput.PhotoPressed)
+            {
+                MobileInput.PhotoPressed = false;
+                PhotoModeController.Toggle();
+                drivingControls.alpha = PhotoModeController.IsActive ? 0.22f : 1f;
+                statusText.text = PhotoModeController.IsActive ? "PHOTO MODE  •  DRAG TO ORBIT  •  PHOTO TO EXIT" : "NEON RUSH  •  OFFLINE";
+            }
             if (Input.GetKeyDown(KeyCode.Escape)) SetPaused(!paused);
             UpdateMapMarker();
         }
 
         private void BuildPausePanel(Transform parent)
         {
-            pausePanel = CreatePanel(parent, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(560, 500), new Color(0.025f, 0.04f, 0.065f, 0.96f));
-            MakeText(pausePanel.transform, "NEON RUSH", new Vector2(0.5f, 0.84f), new Vector2(480, 70), 36, TextAnchor.MiddleCenter);
-            MakeText(pausePanel.transform, "ПАУЗА", new Vector2(0.5f, 0.72f), new Vector2(420, 48), 22, TextAnchor.MiddleCenter);
-            MakeActionButton(pausePanel.transform, "ПРОДОЛЖИТЬ", new Vector2(0.5f, 0.56f), Resume);
-            MakeActionButton(pausePanel.transform, "ГАРАЖ", new Vector2(0.5f, 0.39f), OpenGarage);
-            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.22f), CycleGraphics);
-            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.05f), SaveGame);
+            pausePanel = CreatePanel(parent, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(560, 680), new Color(0.025f, 0.04f, 0.065f, 0.96f));
+            MakeText(pausePanel.transform, "NEON RUSH", new Vector2(0.5f, 0.91f), new Vector2(480, 62), 34, TextAnchor.MiddleCenter);
+            MakeText(pausePanel.transform, "ПАУЗА", new Vector2(0.5f, 0.82f), new Vector2(420, 42), 21, TextAnchor.MiddleCenter);
+            MakeActionButton(pausePanel.transform, "ПРОДОЛЖИТЬ", new Vector2(0.5f, 0.66f), Resume);
+            MakeActionButton(pausePanel.transform, "ГАРАЖ", new Vector2(0.5f, 0.53f), OpenGarage);
+            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.40f), CycleGraphics);
+            MakeActionButton(pausePanel.transform, "РАЗРЕШЕНИЕ", new Vector2(0.5f, 0.27f), CycleResolution);
+            MakeActionButton(pausePanel.transform, "ЗВУК", new Vector2(0.5f, 0.14f), ToggleEffects);
+            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.01f), SaveGame);
             pausePanel.SetActive(false);
         }
 
@@ -222,6 +232,7 @@ namespace NeonRush.UI
 
         private void SetPaused(bool value)
         {
+            if (value) PhotoModeController.SetActive(false);
             paused = value;
             pausePanel.SetActive(paused);
             if (paused) mapPanel.SetActive(false);
@@ -238,6 +249,18 @@ namespace NeonRush.UI
             int count = QualitySettings.names.Length;
             if (count == 0) return;
             GraphicsOptions.QualityLevel = (GraphicsOptions.QualityLevel + 1) % count;
+        }
+
+        private void CycleResolution()
+        {
+            float current = GraphicsOptions.ResolutionScale;
+            GraphicsOptions.ResolutionScale = current > 0.92f ? 0.82f : current > 0.72f ? 0.68f : 1f;
+        }
+
+        private void ToggleEffects()
+        {
+            AudioOptions.EffectsVolume = AudioOptions.EffectsVolume > 0.1f ? 0f : 1f;
+            AudioOptions.Apply(null);
         }
 
         private void SaveGame()
