@@ -9,10 +9,21 @@ namespace NeonRush.Systems
     {
         public static bool IsRacing { get; private set; }
         public static string Status { get; private set; } = "";
+        public static float StatusUntil { get; private set; }
         public string EventName = "Городской дрэг";
         public int BaseReward = 3500;
         private float startTime;
         private VehicleController racer;
+
+        private void Update()
+        {
+            if (racer == null || !IsRacing) return;
+            if (Time.time - startTime <= 45f) return;
+            Status = EventName + "  ЗАЕЗД НЕ ЗАВЕРШЁН";
+            StatusUntil = Time.unscaledTime + 6f;
+            racer = null;
+            IsRacing = false;
+        }
 
         private void Reset() => GetComponent<Collider>().isTrigger = true;
 
@@ -24,6 +35,7 @@ namespace NeonRush.Systems
             startTime = Time.time;
             IsRacing = true;
             Status = EventName + "  СТАРТ";
+            StatusUntil = Time.unscaledTime + 45f;
         }
 
         public static void Finish(VehicleController vehicle)
@@ -38,6 +50,7 @@ namespace NeonRush.Systems
                     SaveSystem.Cash += reward;
                     SaveSystem.Save();
                     Status = race.EventName + "  " + elapsed.ToString("0.00") + " сек.  +" + reward.ToString("N0") + " ₽";
+                    StatusUntil = Time.unscaledTime + 6f;
                     race.racer = null;
                     IsRacing = false;
                     return;
