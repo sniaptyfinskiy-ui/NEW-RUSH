@@ -2,6 +2,10 @@
 
 Work is grouped into packages of four stages. Each package is integrated and tested before moving on.
 
+## Current progress
+
+The source prototype now contains initial implementations spanning Packages 1–4, plus an Android ARM64 build entry point and a manual cloud-build workflow. These packages are **not verified complete**: the first Unity compile, Android APK build and physical-device tests are still outstanding. Current inventory and blockers are tracked in [Build Status](BUILD_STATUS.md).
+
 ## Package 1 — Foundation
 1. Unity URP project, Android target, project structure and boot flow.
 2. Vehicle physics foundation: rigidbody, suspension, drivetrain, tires and braking.
