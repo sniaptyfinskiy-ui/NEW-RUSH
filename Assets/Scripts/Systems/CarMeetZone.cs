@@ -10,6 +10,7 @@ namespace NeonRush.Systems
     {
         public static CarMeetZone NearbyZone { get; private set; }
         public static string Status { get; private set; } = "";
+        public static float StatusUntil { get; private set; }
         private static readonly HashSet<string> RegisteredVehicles = new HashSet<string>();
         private VehicleController nearbyVehicle;
 
@@ -40,6 +41,7 @@ namespace NeonRush.Systems
             if (RegisteredVehicles.Contains(vehicle.VehicleId))
             {
                 Status = "ЭТОТ АВТОМОБИЛЬ УЖЕ УЧАСТВОВАЛ ВО ВСТРЕЧЕ";
+                StatusUntil = Time.unscaledTime + 5f;
                 return false;
             }
 
@@ -49,6 +51,7 @@ namespace NeonRush.Systems
             SaveSystem.Cash += reward;
             SaveSystem.Save();
             Status = "АВТОСЛЁТ  +" + reward.ToString("N0") + " ₽";
+            StatusUntil = Time.unscaledTime + 5f;
             return true;
         }
     }
