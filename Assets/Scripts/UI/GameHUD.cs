@@ -3,70 +3,238 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using NeonRush.InputSystem;
 using NeonRush.Vehicles;
+using NeonRush.Core;
+using NeonRush.Systems;
+using NeonRush.Player;
 
 namespace NeonRush.UI
 {
     public sealed class GameHUD : MonoBehaviour
     {
         private Text speedText;
+        private Text gearText;
+        private Text rpmText;
+        private Text cashText;
+        private Text statusText;
         private VehicleController car;
+        private PlayerController player;
+        private GameObject pausePanel;
+        private GameObject mapPanel;
+        private RectTransform mapMarker;
+        private CanvasGroup drivingControls;
+        private bool paused;
 
         public void Initialize(VehicleController vehicle)
         {
             car = vehicle;
-            Canvas canvas = new GameObject("HUD_Canvas").AddComponent<Canvas>();
+            player = FindObjectOfType<PlayerController>();
+
+            GameObject canvasObject = new GameObject("HUD_Canvas");
+            Canvas canvas = canvasObject.AddComponent<Canvas>();
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            canvas.gameObject.AddComponent<CanvasScaler>().uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            canvas.gameObject.AddComponent<GraphicRaycaster>();
+            CanvasScaler scaler = canvasObject.AddComponent<CanvasScaler>();
+            scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
+            scaler.referenceResolution = new Vector2(1920f, 1080f);
+            scaler.matchWidthOrHeight = 0.5f;
+            canvasObject.AddComponent<GraphicRaycaster>();
+
             if (FindObjectOfType<EventSystem>() == null)
             {
-                GameObject es = new GameObject("EventSystem");
-                es.AddComponent<EventSystem>();
-                es.AddComponent<StandaloneInputModule>();
+                GameObject eventObject = new GameObject("EventSystem");
+                eventObject.AddComponent<EventSystem>();
+                eventObject.AddComponent<StandaloneInputModule>();
             }
 
-            speedText = MakeText(canvas.transform, "0 km/h", new Vector2(0.82f, 0.9f), new Vector2(220, 70), 28);
-            MakeButton(canvas.transform, "◀", TouchAction.Left, new Vector2(0.12f, 0.18f));
-            MakeButton(canvas.transform, "▶", TouchAction.Right, new Vector2(0.25f, 0.18f));
-            MakeButton(canvas.transform, "GAS", TouchAction.Throttle, new Vector2(0.88f, 0.2f));
-            MakeButton(canvas.transform, "BRAKE", TouchAction.Brake, new Vector2(0.75f, 0.2f));
-            MakeButton(canvas.transform, "HB", TouchAction.Handbrake, new Vector2(0.63f, 0.2f));
-            MakeButton(canvas.transform, "CAM", TouchAction.Camera, new Vector2(0.91f, 0.82f));
-            MakeButton(canvas.transform, "ENTER / EXIT", TouchAction.Interact, new Vector2(0.5f, 0.12f));
+            speedText = MakeText(canvas.transform, "000 km/h", new Vector2(0.86f, 0.91f), new Vector2(280, 76), 42, TextAnchor.MiddleRight);
+            gearText = MakeText(canvas.transform, "D1", new Vector2(0.86f, 0.84f), new Vector2(100, 46), 25, TextAnchor.MiddleRight);
+            rpmText = MakeText(canvas.transform, "RPM 0850", new Vector2(0.86f, 0.80f), new Vector2(220, 38), 18, TextAnchor.MiddleRight);
+            cashText = MakeText(canvas.transform, "₽ 25 000", new Vector2(0.87f, 0.97f), new Vector2(260, 38), 18, TextAnchor.MiddleRight);
+            statusText = MakeText(canvas.transform, "NEON RUSH  •  OFFLINE", new Vector2(0.5f, 0.97f), new Vector2(420, 38), 16, TextAnchor.MiddleCenter);
+
+            Transform controls = new GameObject("DrivingControls").transform;
+            controls.SetParent(canvas.transform, false);
+            drivingControls = controls.gameObject.AddComponent<CanvasGroup>();
+
+            MakeTouchButton(controls, "◀", TouchAction.Left, new Vector2(0.10f, 0.18f), new Vector2(118, 100));
+            MakeTouchButton(controls, "▶", TouchAction.Right, new Vector2(0.23f, 0.18f), new Vector2(118, 100));
+            MakeTouchButton(controls, "GAS", TouchAction.Throttle, new Vector2(0.91f, 0.22f), new Vector2(142, 116));
+            MakeTouchButton(controls, "BRAKE", TouchAction.Brake, new Vector2(0.77f, 0.18f), new Vector2(126, 96));
+            MakeTouchButton(controls, "HANDBRAKE", TouchAction.Handbrake, new Vector2(0.63f, 0.14f), new Vector2(145, 78));
+            MakeTouchButton(controls, "ENTER", TouchAction.Interact, new Vector2(0.48f, 0.13f), new Vector2(150, 76));
+            MakeTouchButton(controls, "CAM", TouchAction.Camera, new Vector2(0.92f, 0.82f), new Vector2(112, 72));
+            MakeTouchButton(controls, "MAP", TouchAction.Map, new Vector2(0.80f, 0.91f), new Vector2(112, 64));
+            MakeTouchButton(controls, "MENU", TouchAction.Menu, new Vector2(0.08f, 0.91f), new Vector2(120, 64));
+
+            BuildPausePanel(canvas.transform);
+            BuildMapPanel(canvas.transform);
         }
 
         private void Update()
         {
-            if (speedText != null && car != null) speedText.text = Mathf.RoundToInt(car.SpeedKmh) + " km/h";
+            if (car != null)
+            {
+                speedText.text = Mathf.RoundToInt(car.SpeedKmh).ToString("000") + " km/h";
+                gearText.text = car.CurrentGear < 0 ? "R" : "D" + car.CurrentGear;
+                rpmText.text = "RPM " + Mathf.RoundToInt(car.EngineRPM).ToString("0000");
+            }
+            cashText.text = "₽ " + SaveSystem.Cash.ToString("N0");
+
+            if (MobileInput.MenuPressed)
+            {
+                MobileInput.MenuPressed = false;
+                SetPaused(!paused);
+            }
+            if (MobileInput.MapPressed)
+            {
+                MobileInput.MapPressed = false;
+                mapPanel.SetActive(!mapPanel.activeSelf);
+            }
+            if (Input.GetKeyDown(KeyCode.Escape)) SetPaused(!paused);
+            UpdateMapMarker();
         }
 
-        private Text MakeText(Transform parent, string value, Vector2 anchor, Vector2 size, int fontSize)
+        private void BuildPausePanel(Transform parent)
+        {
+            pausePanel = CreatePanel(parent, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(560, 500), new Color(0.025f, 0.04f, 0.065f, 0.96f));
+            MakeText(pausePanel.transform, "NEON RUSH", new Vector2(0.5f, 0.84f), new Vector2(480, 70), 36, TextAnchor.MiddleCenter);
+            MakeText(pausePanel.transform, "ПАУЗА", new Vector2(0.5f, 0.72f), new Vector2(420, 48), 22, TextAnchor.MiddleCenter);
+            MakeActionButton(pausePanel.transform, "ПРОДОЛЖИТЬ", new Vector2(0.5f, 0.56f), Resume);
+            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.39f), CycleGraphics);
+            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.22f), SaveGame);
+            pausePanel.SetActive(false);
+        }
+
+        private void BuildMapPanel(Transform parent)
+        {
+            mapPanel = CreatePanel(parent, "CityMapPanel", new Vector2(0.5f, 0.5f), new Vector2(700, 620), new Color(0.025f, 0.045f, 0.06f, 0.94f));
+            MakeText(mapPanel.transform, "КАРТА ГОРОДА", new Vector2(0.5f, 0.92f), new Vector2(600, 54), 28, TextAnchor.MiddleCenter);
+            GameObject map = new GameObject("MapGrid");
+            map.transform.SetParent(mapPanel.transform, false);
+            RectTransform mapRect = map.AddComponent<RectTransform>();
+            mapRect.anchorMin = mapRect.anchorMax = new Vector2(0.5f, 0.49f);
+            mapRect.sizeDelta = new Vector2(560, 460);
+            Image background = map.AddComponent<Image>();
+            background.color = new Color(0.08f, 0.12f, 0.15f, 1f);
+            for (int i = 1; i < 6; i++)
+            {
+                MakeMapRoad(mapRect, true, i / 6f);
+                MakeMapRoad(mapRect, false, i / 6f);
+            }
+            GameObject marker = new GameObject("PlayerMapMarker");
+            marker.transform.SetParent(mapRect, false);
+            mapMarker = marker.AddComponent<RectTransform>();
+            mapMarker.sizeDelta = new Vector2(22, 22);
+            Image markerImage = marker.AddComponent<Image>();
+            markerImage.color = new Color(0.1f, 0.85f, 1f, 1f);
+            MakeText(mapPanel.transform, "ВАШЕ ПОЛОЖЕНИЕ", new Vector2(0.5f, 0.08f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
+            MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.015f), () => mapPanel.SetActive(false));
+            mapPanel.SetActive(false);
+        }
+
+        private void MakeMapRoad(RectTransform parent, bool vertical, float normalized)
+        {
+            GameObject road = new GameObject("MapRoad");
+            road.transform.SetParent(parent, false);
+            RectTransform rect = road.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = vertical ? new Vector2(normalized, 0.5f) : new Vector2(0.5f, normalized);
+            rect.sizeDelta = vertical ? new Vector2(12, 460) : new Vector2(560, 12);
+            Image image = road.AddComponent<Image>();
+            image.color = new Color(0.28f, 0.34f, 0.38f, 1f);
+        }
+
+        private void UpdateMapMarker()
+        {
+            if (mapMarker == null || player == null) return;
+            Vector3 position = player.IsDriving && player.CurrentVehicle != null
+                ? player.CurrentVehicle.transform.position : player.transform.position;
+            mapMarker.anchoredPosition = new Vector2(Mathf.Clamp(position.x * 2.2f, -250f, 250f), Mathf.Clamp(position.z * 2.2f, -205f, 205f));
+        }
+
+        private void SetPaused(bool value)
+        {
+            paused = value;
+            pausePanel.SetActive(paused);
+            drivingControls.alpha = paused ? 0f : 1f;
+            drivingControls.interactable = !paused;
+            drivingControls.blocksRaycasts = !paused;
+            Time.timeScale = paused ? 0f : 1f;
+        }
+
+        private void Resume() => SetPaused(false);
+
+        private void CycleGraphics()
+        {
+            int count = QualitySettings.names.Length;
+            if (count == 0) return;
+            GraphicsOptions.QualityLevel = (GraphicsOptions.QualityLevel + 1) % count;
+        }
+
+        private void SaveGame()
+        {
+            if (player != null)
+            {
+                Vector3 position = player.IsDriving && player.CurrentVehicle != null
+                    ? player.CurrentVehicle.transform.position : player.transform.position;
+                SaveSystem.Current.playerPosition = position;
+            }
+            SaveSystem.Save();
+        }
+
+        private GameObject CreatePanel(Transform parent, string name, Vector2 anchor, Vector2 size, Color color)
+        {
+            GameObject panel = new GameObject(name);
+            panel.transform.SetParent(parent, false);
+            RectTransform rect = panel.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.sizeDelta = size;
+            Image image = panel.AddComponent<Image>();
+            image.color = color;
+            return panel;
+        }
+
+        private Text MakeText(Transform parent, string value, Vector2 anchor, Vector2 size, int fontSize, TextAnchor alignment)
         {
             GameObject go = new GameObject("HUD_Text");
             go.transform.SetParent(parent, false);
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = anchor;
-            rt.sizeDelta = size;
+            RectTransform rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.sizeDelta = size;
             Text text = go.AddComponent<Text>();
             text.text = value;
             text.font = Resources.GetBuiltinResource<Font>("Arial.ttf");
             text.fontSize = fontSize;
-            text.alignment = TextAnchor.MiddleCenter;
+            text.alignment = alignment;
             text.color = Color.white;
+            text.raycastTarget = false;
             return text;
         }
 
-        private void MakeButton(Transform parent, string label, TouchAction action, Vector2 anchor)
+        private void MakeTouchButton(Transform parent, string label, TouchAction action, Vector2 anchor, Vector2 size)
         {
-            GameObject go = new GameObject("Button_" + action);
+            GameObject go = new GameObject("Touch_" + action);
             go.transform.SetParent(parent, false);
-            RectTransform rt = go.AddComponent<RectTransform>();
-            rt.anchorMin = rt.anchorMax = anchor;
-            rt.sizeDelta = new Vector2(112, 78);
+            RectTransform rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.sizeDelta = size;
             Image image = go.AddComponent<Image>();
-            image.color = new Color(0.04f, 0.08f, 0.13f, 0.72f);
+            image.color = new Color(0.025f, 0.06f, 0.09f, 0.68f);
             go.AddComponent<TouchButton>().Action = action;
-            Text text = MakeText(go.transform, label, new Vector2(0.5f, 0.5f), new Vector2(108, 72), 18);
+            Text text = MakeText(go.transform, label, new Vector2(0.5f, 0.5f), size, 17, TextAnchor.MiddleCenter);
+            text.raycastTarget = false;
+        }
+
+        private void MakeActionButton(Transform parent, string label, Vector2 anchor, UnityEngine.Events.UnityAction action)
+        {
+            GameObject go = new GameObject("Action_" + label);
+            go.transform.SetParent(parent, false);
+            RectTransform rect = go.AddComponent<RectTransform>();
+            rect.anchorMin = rect.anchorMax = anchor;
+            rect.sizeDelta = new Vector2(420, 66);
+            Image image = go.AddComponent<Image>();
+            image.color = new Color(0.08f, 0.28f, 0.38f, 0.95f);
+            Button button = go.AddComponent<Button>();
+            button.onClick.AddListener(action);
+            Text text = MakeText(go.transform, label, new Vector2(0.5f, 0.5f), new Vector2(400, 60), 19, TextAnchor.MiddleCenter);
             text.raycastTarget = false;
         }
     }
