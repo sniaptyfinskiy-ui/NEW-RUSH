@@ -1,39 +1,129 @@
+using System;
+using System.IO;
 using UnityEngine;
 
 namespace NeonRush.Core
 {
+    [Serializable]
+    public sealed class SaveData
+    {
+        public int version = 1;
+        public string playerName = "нона";
+        public int cash = 25000;
+        public Vector3 playerPosition = new Vector3(2f, 0f, -8f);
+        public string selectedVehicle = "starter_sedan";
+        public string[] ownedVehicles = { "starter_sedan" };
+        public float masterVolume = 1f;
+        public float musicVolume = 1f;
+        public int graphicsQuality = 2;
+        public float resolutionScale = 1f;
+        public float timeOfDay = 15f;
+        public bool rain;
+    }
+
     public static class SaveSystem
     {
-        private const string PlayerNameKey = "nr.player.name";
-        private const string CashKey = "nr.player.cash";
-        private const string XKey = "nr.player.x";
-        private const string YKey = "nr.player.y";
-        private const string ZKey = "nr.player.z";
+        private const string SaveFileName = "neonrush_save.json";
+        private static SaveData current;
+        private static string SavePath => Path.Combine(Application.persistentDataPath, SaveFileName);
+
+        public static SaveData Current
+        {
+            get
+            {
+                if (current == null) Load();
+                return current;
+            }
+        }
 
         public static string PlayerName
         {
-            get => PlayerPrefs.GetString(PlayerNameKey, "нона");
-            set => PlayerPrefs.SetString(PlayerNameKey, value);
+            get => Current.playerName;
+            set => Current.playerName = string.IsNullOrWhiteSpace(value) ? "нона" : value.Trim();
         }
 
         public static int Cash
         {
-            get => PlayerPrefs.GetInt(CashKey, 25000);
-            set => PlayerPrefs.SetInt(CashKey, value);
+            get => Current.cash;
+            set => Current.cash = Mathf.Max(0, value);
+        }
+
+        public static void Load()
+        {
+            try
+            {
+                if (File.Exists(SavePath))
+                {
+                    current = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
+                    if (current == null) current = new SaveData();
+                }
+                else
+                {
+                    current = new SaveData();
+                    current.cash = PlayerPrefs.GetInt("nr.player.cash", current.cash);
+                    current.playerName = PlayerPrefs.GetString("nr.player.name", current.playerName);
+                }
+
+                if (current.version < 1) current.version = 1;
+                if (current.ownedVehicles == null || current.ownedVehicles.Length == 0)
+                    current.ownedVehicles = new[] { "starter_sedan" };
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("NEON RUSH save load failed: " + exception.Message);
+                current = new SaveData();
+            }
+        }
+
+        public static void Save()
+        {
+            if (current == null) current = new SaveData();
+            try
+            {
+                string json = JsonUtility.ToJson(current, true);
+                string tempPath = SavePath + ".tmp";
+                string backupPath = SavePath + ".bak";
+                File.WriteAllText(tempPath, json);
+                if (File.Exists(SavePath))
+                {
+                    File.Copy(SavePath, backupPath, true);
+                    File.Delete(SavePath);
+                }
+                File.Move(tempPath, SavePath);
+                PlayerPrefs.SetInt("nr.player.cash", current.cash);
+                PlayerPrefs.SetString("nr.player.name", current.playerName);
+                PlayerPrefs.Save();
+            }
+            catch (Exception exception)
+            {
+                Debug.LogError("NEON RUSH save failed: " + exception.Message);
+            }
         }
 
         public static void SavePosition(Vector3 position)
         {
-            PlayerPrefs.SetFloat(XKey, position.x);
-            PlayerPrefs.SetFloat(YKey, position.y);
-            PlayerPrefs.SetFloat(ZKey, position.z);
-            PlayerPrefs.Save();
+            Current.playerPosition = position;
+            Save();
         }
 
         public static Vector3 LoadPosition(Vector3 fallback)
         {
-            if (!PlayerPrefs.HasKey(XKey)) return fallback;
-            return new Vector3(PlayerPrefs.GetFloat(XKey), PlayerPrefs.GetFloat(YKey), PlayerPrefs.GetFloat(ZKey));
+            Vector3 saved = Current.playerPosition;
+            return saved == Vector3.zero ? fallback : saved;
+        }
+
+        public static bool OwnsVehicle(string id)
+        {
+            return Array.IndexOf(Current.ownedVehicles, id) >= 0;
+        }
+
+        public static void AddOwnedVehicle(string id)
+        {
+            if (string.IsNullOrWhiteSpace(id) || OwnsVehicle(id)) return;
+            var list = new System.Collections.Generic.List<string>(Current.ownedVehicles);
+            list.Add(id);
+            Current.ownedVehicles = list.ToArray();
+            Save();
         }
     }
 }
