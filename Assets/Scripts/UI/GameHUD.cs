@@ -18,6 +18,7 @@ namespace NeonRush.UI
         private Text statusText;
         private Text wantedText;
         private Text interactionText;
+        private Text eventText;
         private VehicleController car;
         private PlayerController player;
         private GameObject pausePanel;
@@ -55,6 +56,7 @@ namespace NeonRush.UI
             statusText = MakeText(canvas.transform, "NEON RUSH  •  OFFLINE", new Vector2(0.5f, 0.97f), new Vector2(420, 38), 16, TextAnchor.MiddleCenter);
             wantedText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.91f), new Vector2(300, 42), 22, TextAnchor.MiddleCenter);
             interactionText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.29f), new Vector2(560, 56), 20, TextAnchor.MiddleCenter);
+            eventText = MakeText(canvas.transform, "", new Vector2(0.5f, 0.87f), new Vector2(700, 42), 18, TextAnchor.MiddleCenter);
 
             GameObject controlsRoot = new GameObject("DrivingControls");
             RectTransform controlsRect = controlsRoot.AddComponent<RectTransform>();
@@ -96,6 +98,7 @@ namespace NeonRush.UI
             wantedText.text = stars > 0 ? "РОЗЫСК  " + new string('★', stars) : "";
             wantedText.color = new Color(1f, 0.22f, 0.18f);
             interactionText.text = player != null ? player.InteractionHint : "";
+            eventText.text = !string.IsNullOrEmpty(DriftEventZone.Status) ? DriftEventZone.Status : DragRaceEvent.Status;
 
             if (MobileInput.MenuPressed)
             {
