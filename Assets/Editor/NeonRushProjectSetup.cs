@@ -53,16 +53,38 @@ namespace NeonRush.Editor
         private static void EnsureUrpAsset()
         {
             const string pipelinePath = "Assets/Settings/NEON_RUSH_URP.asset";
-            UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            const string rendererPath = "Assets/Settings/NEON_RUSH_Renderer.asset";
+
+            UniversalRenderPipelineAsset pipeline =
+                AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+
             if (pipeline == null)
             {
-                pipeline = UniversalRenderPipelineAsset.Create();
+                ScriptableRendererData rendererData =
+                    AssetDatabase.LoadAssetAtPath<ScriptableRendererData>(rendererPath);
+
+                if (rendererData == null)
+                {
+                    UniversalRenderPipelineAsset temporaryAsset =
+                        ScriptableObject.CreateInstance<UniversalRenderPipelineAsset>();
+                    rendererData = temporaryAsset.LoadBuiltinRendererData();
+                    if (rendererData == null)
+                    {
+                        Object.DestroyImmediate(temporaryAsset);
+                        throw new System.InvalidOperationException("URP could not create its built-in Universal Renderer data.");
+                    }
+
+                    AssetDatabase.CreateAsset(rendererData, rendererPath);
+                    Object.DestroyImmediate(temporaryAsset);
+                }
+
+                pipeline = UniversalRenderPipelineAsset.Create(rendererData);
                 AssetDatabase.CreateAsset(pipeline, pipelinePath);
-                AssetDatabase.SaveAssets();
             }
 
             GraphicsSettings.defaultRenderPipeline = pipeline;
             EditorUtility.SetDirty(pipeline);
+            AssetDatabase.SaveAssets();
         }
     }
 }
