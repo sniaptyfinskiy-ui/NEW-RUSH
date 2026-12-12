@@ -20,6 +20,9 @@ Implemented in source:
 - First-person, chase and photo camera modes with screenshot capture.
 - Garage UI, vehicle purchase/selection, persistent engine/tire/suspension upgrades and paint selection.
 - Local JSON save data for player and vehicle positions, cash, ownership, upgrades, fuel, weather and settings.
+- Garage UI dynamically lays out all six vehicle profiles and refreshes ownership and selection labels.
+- Autosave persists the active vehicle transform, fuel and weather; when saved while driving, the player is restored beside the car.
+- Saved player nicknames are preserved between launches, with an empty-name fallback.
 - Traffic vehicles, traffic signals, pedestrian waypoint movement and police patrol/pursuit.
 - Wanted level, car meet, drift challenge and timed drag race.
 - HUD, city map with service/event locations, pause menu and graphics/audio controls.
