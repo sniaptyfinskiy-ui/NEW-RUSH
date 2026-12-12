@@ -23,7 +23,7 @@ namespace NeonRush.Core
         public int engineUpgrade;
         public int tireUpgrade;
         public int suspensionUpgrade;
-        public int paintIndex;
+        public int paintIndex = -1;
         public bool rain;
     }
 
