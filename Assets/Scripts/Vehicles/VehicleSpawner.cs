@@ -26,7 +26,7 @@ namespace NeonRush.Vehicles
             if (Player == null) return false;
             if (Player.IsDriving) Player.ForceExitVehicle();
 
-            Vector3 spawnPosition = Player.transform.position + Player.transform.forward * 4.2f;
+            Vector3 spawnPosition = Player.transform.position + Player.transform.forward * 2.8f;
             spawnPosition.y = 0.08f;
             Quaternion spawnRotation = Quaternion.Euler(0f, Player.transform.eulerAngles.y, 0f);
 
