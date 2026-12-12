@@ -35,13 +35,12 @@ namespace NeonRush.Systems
             }
 
             GameObject rainObject = new GameObject("RainParticles");
-            rainObject.transform.rotation = Quaternion.Euler(180f, 0f, 0f);
             rainParticles = rainObject.AddComponent<ParticleSystem>();
             var main = rainParticles.main;
             main.startLifetime = 1.8f;
             main.startSpeed = 0f;
             main.startSize = 0.035f;
-            main.maxParticles = 5000;
+            main.maxParticles = 1400;
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             var shape = rainParticles.shape;
             shape.shapeType = ParticleSystemShapeType.Box;
@@ -68,7 +67,7 @@ namespace NeonRush.Systems
                 rainParticles.transform.position = weatherFollowTarget.position + Vector3.up * 18f;
 
             var emission = rainParticles.emission;
-            emission.rateOverTime = Rain ? 1600f : 0f;
+            emission.rateOverTime = Rain ? 520f : 0f;
             if (Rain && !rainParticles.isPlaying) rainParticles.Play();
             if (!Rain && rainParticles.isPlaying) rainParticles.Stop();
 
