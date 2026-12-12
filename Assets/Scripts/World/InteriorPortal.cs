@@ -7,6 +7,7 @@ namespace NeonRush.World
     {
         public Transform Destination;
         public string LocationName = "Interior";
+        public HomeProperty Property;
 
         private void Reset()
         {
@@ -17,6 +18,7 @@ namespace NeonRush.World
         public bool Activate(Transform actor)
         {
             if (actor == null || Destination == null) return false;
+            if (Property != null && !Property.TryPurchase()) return false;
             CharacterController controller = actor.GetComponent<CharacterController>();
             if (controller != null) controller.enabled = false;
             actor.SetParent(null, true);
