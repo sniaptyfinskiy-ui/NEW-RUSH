@@ -251,10 +251,10 @@ namespace NeonRush.UI
 
         private void BuildGaragePanel(Transform parent)
         {
-            garagePanel = CreatePanel(parent, "GaragePanel", new Vector2(0.5f, 0.5f), new Vector2(700, 720), new Color(0.025f, 0.04f, 0.065f, 0.97f));
+            garagePanel = CreatePanel(parent, "GaragePanel", new Vector2(0.5f, 0.5f), new Vector2(700, 780), new Color(0.025f, 0.04f, 0.065f, 0.97f));
             MakeText(garagePanel.transform, "ГАРАЖ  /  АВТОПАРК", new Vector2(0.5f, 0.92f), new Vector2(620, 60), 30, TextAnchor.MiddleCenter);
             VehicleDefinition[] vehicles = VehicleCatalog.All;
-            float[] anchors = { 0.77f, 0.62f, 0.47f, 0.32f };
+            float[] anchors = { 0.78f, 0.67f, 0.56f, 0.45f, 0.34f, 0.23f };
             for (int i = 0; i < vehicles.Length; i++)
             {
                 VehicleDefinition definition = vehicles[i];
@@ -264,8 +264,8 @@ namespace NeonRush.UI
                 MakeActionButton(garagePanel.transform, definition.DisplayName + "  /  " + action,
                     new Vector2(0.5f, anchors[i]), () => PurchaseAndSelectVehicle(id));
             }
-            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.16f), OpenTuning);
-            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.06f), CloseGarage);
+            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.11f), OpenTuning);
+            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.02f), CloseGarage);
             garagePanel.SetActive(false);
         }
 
