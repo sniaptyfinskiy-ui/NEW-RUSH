@@ -10,6 +10,9 @@ namespace NeonRush.AI
         public Vector3[] Waypoints;
         public float Speed = 7f;
         private int waypointIndex;
+        private float currentSpeed;
+
+        private void Start() => currentSpeed = Speed;
 
         private void Update()
         {
@@ -25,7 +28,8 @@ namespace NeonRush.AI
                 Direction = delta.normalized;
             }
             float targetSpeed = TrafficSignal.ShouldStop(transform.position, Direction) ? 0f : Speed;
-            float currentSpeed = targetSpeed <= 0f ? 0f : targetSpeed;
+            float acceleration = targetSpeed < currentSpeed ? 12f : 4f;
+            currentSpeed = Mathf.MoveTowards(currentSpeed, targetSpeed, acceleration * Time.deltaTime);
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Direction), Time.deltaTime * 4f);
             transform.position += Direction.normalized * currentSpeed * Time.deltaTime;
         }
