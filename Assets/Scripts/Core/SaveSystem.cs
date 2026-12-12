@@ -59,12 +59,17 @@ namespace NeonRush.Core
 
         public static void Load()
         {
+            string backupPath = SavePath + ".bak";
             try
             {
                 if (File.Exists(SavePath))
                 {
                     current = JsonUtility.FromJson<SaveData>(File.ReadAllText(SavePath));
-                    if (current == null) current = new SaveData();
+                }
+                else if (File.Exists(backupPath))
+                {
+                    current = JsonUtility.FromJson<SaveData>(File.ReadAllText(backupPath));
+                    Debug.LogWarning("NEON RUSH: restored save data from backup.");
                 }
                 else
                 {
@@ -72,22 +77,40 @@ namespace NeonRush.Core
                     current.cash = PlayerPrefs.GetInt("nr.player.cash", current.cash);
                     current.playerName = PlayerPrefs.GetString("nr.player.name", current.playerName);
                 }
-
-                if (current.version < 1) current.version = 1;
-                if (current.version < 2)
-                {
-                    if (!current.hasVehiclePosition)
-                        current.vehiclePosition = new Vector3(0f, 0.05f, 0f);
-                    current.version = 2;
-                }
-                if (current.ownedVehicles == null || current.ownedVehicles.Length == 0)
-                    current.ownedVehicles = new[] { "starter_sedan" };
             }
             catch (Exception exception)
             {
                 Debug.LogError("NEON RUSH save load failed: " + exception.Message);
-                current = new SaveData();
+                try
+                {
+                    current = File.Exists(backupPath)
+                        ? JsonUtility.FromJson<SaveData>(File.ReadAllText(backupPath))
+                        : null;
+                }
+                catch
+                {
+                    current = null;
+                }
             }
+
+            if (current == null) current = new SaveData();
+            if (current.version < 1) current.version = 1;
+            if (current.version < 2)
+            {
+                if (!current.hasVehiclePosition)
+                    current.vehiclePosition = new Vector3(0f, 0.05f, 0f);
+                current.version = 2;
+            }
+            if (current.ownedVehicles == null || current.ownedVehicles.Length == 0)
+                current.ownedVehicles = new[] { "starter_sedan" };
+            if (current.ownedHomes == null)
+                current.ownedHomes = Array.Empty<string>();
+            if (string.IsNullOrWhiteSpace(current.selectedVehicle))
+                current.selectedVehicle = "starter_sedan";
+            current.cash = Mathf.Max(0, current.cash);
+            current.vehicleFuel = Mathf.Clamp(current.vehicleFuel, 0f, 55f);
+            current.resolutionScale = Mathf.Clamp(current.resolutionScale, 0.6f, 1f);
+            current.timeOfDay = Mathf.Repeat(current.timeOfDay, 24f);
         }
 
         public static void Save()
