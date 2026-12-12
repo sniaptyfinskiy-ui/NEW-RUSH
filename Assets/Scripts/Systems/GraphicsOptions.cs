@@ -1,34 +1,39 @@
 using UnityEngine;
+using NeonRush.Core;
 
 namespace NeonRush.Systems
 {
     public static class GraphicsOptions
     {
-        private const string QualityKey = "nr.graphics.quality";
-        private const string ResolutionKey = "nr.graphics.resolutionScale";
-
         public static int QualityLevel
         {
-            get => PlayerPrefs.GetInt(QualityKey, Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, QualitySettings.names.Length - 1));
+            get => Mathf.Clamp(SaveSystem.Current.graphicsQuality, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
             set
             {
                 int level = Mathf.Clamp(value, 0, Mathf.Max(0, QualitySettings.names.Length - 1));
                 QualitySettings.SetQualityLevel(level, true);
-                PlayerPrefs.SetInt(QualityKey, level);
-                PlayerPrefs.Save();
+                SaveSystem.Current.graphicsQuality = level;
+                SaveSystem.Save();
             }
         }
 
         public static float ResolutionScale
         {
-            get => PlayerPrefs.GetFloat(ResolutionKey, 1f);
+            get => SaveSystem.Current.resolutionScale;
             set
             {
                 float scale = Mathf.Clamp(value, 0.6f, 1f);
                 ScalableBufferManager.ResizeBuffers(scale, scale);
-                PlayerPrefs.SetFloat(ResolutionKey, scale);
-                PlayerPrefs.Save();
+                SaveSystem.Current.resolutionScale = scale;
+                SaveSystem.Save();
             }
+        }
+
+        public static void ApplySavedSettings()
+        {
+            int count = QualitySettings.names.Length;
+            if (count > 0) QualitySettings.SetQualityLevel(Mathf.Clamp(QualityLevel, 0, count - 1), true);
+            ResolutionScale = ResolutionScale;
         }
     }
 }
