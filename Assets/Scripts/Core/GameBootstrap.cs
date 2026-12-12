@@ -69,6 +69,11 @@ namespace NeonRush.Core
             PoliceController policeController = police.AddComponent<PoliceController>();
             policeController.Target = car.transform;
             policeController.Player = player;
+            policeController.PatrolPoints = new[]
+            {
+                new Vector3(-18f, 0.7f, 28f), new Vector3(42f, 0.7f, 28f),
+                new Vector3(42f, 0.7f, -42f), new Vector3(-42f, 0.7f, -42f)
+            };
 
             GameHUD hud = gameObject.AddComponent<GameHUD>();
             hud.Initialize(car);
