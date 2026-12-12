@@ -8,12 +8,12 @@ namespace NeonRush.Player
     public sealed class PlayerController : MonoBehaviour
     {
         public float MoveSpeed = 4.2f;
-        public Transform View;
         private CharacterController character;
         private VehicleController nearbyVehicle;
         private bool driving;
 
         public bool IsDriving => driving;
+        public VehicleController CurrentVehicle => driving ? nearbyVehicle : null;
 
         private void Awake() => character = GetComponent<CharacterController>();
 
@@ -21,6 +21,7 @@ namespace NeonRush.Player
         {
             if (MobileInput.InteractPressed)
             {
+                MobileInput.InteractPressed = false;
                 if (driving) ExitVehicle();
                 else if (nearbyVehicle != null) EnterVehicle(nearbyVehicle);
             }
@@ -71,7 +72,5 @@ namespace NeonRush.Player
             driving = false;
             nearbyVehicle = null;
         }
-
-        public VehicleController CurrentVehicle => driving ? nearbyVehicle : null;
     }
 }
