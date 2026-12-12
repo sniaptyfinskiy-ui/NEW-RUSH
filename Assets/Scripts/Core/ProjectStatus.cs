@@ -2,7 +2,6 @@ using UnityEngine;
 using NeonRush.Player;
 using NeonRush.Vehicles;
 using NeonRush.Systems;
-using NeonRush.Systems;
 
 namespace NeonRush.Core
 {
