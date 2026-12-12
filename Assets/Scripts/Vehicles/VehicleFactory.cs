@@ -33,6 +33,9 @@ namespace NeonRush.Vehicles
             BoxCollider chassis = root.AddComponent<BoxCollider>();
             chassis.center = new Vector3(0f, 0.72f, 0f);
             chassis.size = new Vector3(1.82f, 0.65f, 4.25f);
+            SphereCollider entryTrigger = root.AddComponent<SphereCollider>();
+            entryTrigger.isTrigger = true;
+            entryTrigger.radius = 3.1f;
 
             var controller = root.AddComponent<VehicleController>();
             controller.Wheels = new WheelCollider[4];
