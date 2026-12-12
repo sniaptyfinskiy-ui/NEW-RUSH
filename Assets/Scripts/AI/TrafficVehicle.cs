@@ -24,8 +24,10 @@ namespace NeonRush.AI
                 }
                 Direction = delta.normalized;
             }
+            float targetSpeed = TrafficSignal.ShouldStop(transform.position, Direction) ? 0f : Speed;
+            float currentSpeed = targetSpeed <= 0f ? 0f : targetSpeed;
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(Direction), Time.deltaTime * 4f);
-            transform.position += Direction.normalized * Speed * Time.deltaTime;
+            transform.position += Direction.normalized * currentSpeed * Time.deltaTime;
         }
 
         private void OnCollisionEnter(Collision collision)
