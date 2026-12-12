@@ -29,14 +29,13 @@ namespace NeonRush.Vehicles
             if (vehicle == null || source == null) return;
             float rpmFactor = Mathf.InverseLerp(vehicle.IdleRPM, vehicle.MaxRPM, vehicle.EngineRPM);
             source.pitch = Mathf.Lerp(0.72f, 1.85f, rpmFactor);
-            source.volume = Mathf.Lerp(0.12f, 0.42f, Mathf.Max(rpmFactor, vehicle.ThrottleInput * 0.65f)) * AudioListener.volume;
+            source.volume = Mathf.Lerp(0.12f, 0.42f, Mathf.Max(rpmFactor, vehicle.ThrottleInput * 0.65f));
         }
 
         private static AudioClip CreateEngineLoop()
         {
-            const int sampleCount = SampleRate;
-            float[] samples = new float[sampleCount];
-            for (int i = 0; i < sampleCount; i++)
+            float[] samples = new float[SampleRate];
+            for (int i = 0; i < samples.Length; i++)
             {
                 float t = i / (float)SampleRate;
                 float phase = 2f * Mathf.PI * 42f * t;
@@ -49,7 +48,7 @@ namespace NeonRush.Vehicles
                 samples[i] = Mathf.Clamp(wave * pulse * 0.28f, -0.8f, 0.8f);
             }
 
-            AudioClip clip = AudioClip.Create("NEON_RUSH_Procedural_Engine", sampleCount, 1, SampleRate, false);
+            AudioClip clip = AudioClip.Create("NEON_RUSH_Procedural_Engine", samples.Length, 1, SampleRate, false);
             clip.SetData(samples, 0);
             return clip;
         }
