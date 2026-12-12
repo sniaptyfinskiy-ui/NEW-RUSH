@@ -19,6 +19,12 @@ namespace NeonRush.Vehicles
             Player = player;
             Current = initialVehicle;
             cameraRig = Camera.main != null ? Camera.main.GetComponent<CameraRig>() : null;
+            if (Current != null)
+            {
+                SaveSystem.Current.vehiclePosition = Current.transform.position;
+                SaveSystem.Current.vehicleRotationY = Current.transform.eulerAngles.y;
+                SaveSystem.Current.hasVehiclePosition = true;
+            }
             if (Player != null && Current != null && Vector3.Distance(Player.transform.position, Current.transform.position) < 4.5f)
                 Player.RegisterVehicle(Current);
         }
@@ -36,10 +42,14 @@ namespace NeonRush.Vehicles
             Current = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, spawnPosition);
             Current.transform.rotation = spawnRotation;
             NeonRush.Systems.VehicleUpgradeService.Apply(Current);
+            SaveSystem.Current.vehiclePosition = Current.transform.position;
+            SaveSystem.Current.vehicleRotationY = Current.transform.eulerAngles.y;
+            SaveSystem.Current.hasVehiclePosition = true;
             FuelSystem fuel = Current.GetComponent<FuelSystem>();
             if (fuel != null) fuel.SetFuel(SaveSystem.Current.vehicleFuel);
             Player.RegisterVehicle(Current);
             if (cameraRig != null) cameraRig.Vehicle = Current;
+            SaveSystem.Save();
             return true;
         }
 
