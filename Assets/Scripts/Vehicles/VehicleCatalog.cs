@@ -50,6 +50,20 @@ namespace NeonRush.Vehicles
                 EngineTorque = 420f, Mass = 1980f, AllWheelDrive = true,
                 WheelRadius = 0.43f, BodyWidth = 2.02f, BodyLength = 4.65f,
                 RoofHeight = 1.92f, Paint = new Color(0.18f, 0.29f, 0.19f)
+            },
+            new VehicleDefinition
+            {
+                Id = "muscle_gt", DisplayName = "NR Muscle", Price = 165000,
+                EngineTorque = 560f, Mass = 1660f, FrontWheelDrive = false,
+                WheelRadius = 0.37f, BodyWidth = 1.96f, BodyLength = 4.72f,
+                RoofHeight = 1.55f, Paint = new Color(0.72f, 0.47f, 0.055f)
+            },
+            new VehicleDefinition
+            {
+                Id = "rally_wagon", DisplayName = "NR Rally", Price = 138000,
+                EngineTorque = 390f, Mass = 1460f, AllWheelDrive = true,
+                WheelRadius = 0.39f, BodyWidth = 1.88f, BodyLength = 4.42f,
+                RoofHeight = 1.78f, Paint = new Color(0.68f, 0.1f, 0.07f)
             }
         };
 
