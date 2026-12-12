@@ -31,6 +31,7 @@ namespace NeonRush.UI
         private Text tireUpgradeText;
         private Text suspensionUpgradeText;
         private Text paintUpgradeText;
+        private Text weatherButtonText;
         private RectTransform mapMarker;
         private CanvasGroup drivingControls;
         private bool paused;
@@ -112,6 +113,8 @@ namespace NeonRush.UI
                 }
             }
             cashText.text = "₽ " + SaveSystem.Cash.ToString("N0");
+            if (weatherButtonText != null && WeatherController.Instance != null)
+                weatherButtonText.text = WeatherController.Instance.Rain ? "ПОГОДА: ДОЖДЬ" : "ПОГОДА: ЯСНО";
             int stars = WantedSystem.Instance != null ? WantedSystem.Instance.Stars : 0;
             wantedText.text = stars > 0 ? "РОЗЫСК  " + new string('★', stars) : "";
             wantedText.color = new Color(1f, 0.22f, 0.18f);
@@ -164,15 +167,16 @@ namespace NeonRush.UI
 
         private void BuildPausePanel(Transform parent)
         {
-            pausePanel = CreatePanel(parent, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(560, 680), new Color(0.025f, 0.04f, 0.065f, 0.96f));
-            MakeText(pausePanel.transform, "NEON RUSH", new Vector2(0.5f, 0.91f), new Vector2(480, 62), 34, TextAnchor.MiddleCenter);
-            MakeText(pausePanel.transform, "ПАУЗА", new Vector2(0.5f, 0.82f), new Vector2(420, 42), 21, TextAnchor.MiddleCenter);
-            MakeActionButton(pausePanel.transform, "ПРОДОЛЖИТЬ", new Vector2(0.5f, 0.66f), Resume);
-            MakeActionButton(pausePanel.transform, "ГАРАЖ", new Vector2(0.5f, 0.53f), OpenGarage);
-            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.40f), CycleGraphics);
-            MakeActionButton(pausePanel.transform, "РАЗРЕШЕНИЕ", new Vector2(0.5f, 0.27f), CycleResolution);
-            MakeActionButton(pausePanel.transform, "ЗВУК", new Vector2(0.5f, 0.14f), ToggleEffects);
-            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.07f), SaveGame);
+            pausePanel = CreatePanel(parent, "PausePanel", new Vector2(0.5f, 0.5f), new Vector2(560, 780), new Color(0.025f, 0.04f, 0.065f, 0.96f));
+            MakeText(pausePanel.transform, "NEON RUSH", new Vector2(0.5f, 0.92f), new Vector2(480, 62), 34, TextAnchor.MiddleCenter);
+            MakeText(pausePanel.transform, "ПАУЗА", new Vector2(0.5f, 0.84f), new Vector2(420, 42), 21, TextAnchor.MiddleCenter);
+            MakeActionButton(pausePanel.transform, "ПРОДОЛЖИТЬ", new Vector2(0.5f, 0.70f), Resume);
+            MakeActionButton(pausePanel.transform, "ГАРАЖ", new Vector2(0.5f, 0.59f), OpenGarage);
+            MakeActionButton(pausePanel.transform, "КАЧЕСТВО ГРАФИКИ", new Vector2(0.5f, 0.48f), CycleGraphics);
+            MakeActionButton(pausePanel.transform, "РАЗРЕШЕНИЕ", new Vector2(0.5f, 0.37f), CycleResolution);
+            MakeActionButton(pausePanel.transform, "ЗВУК", new Vector2(0.5f, 0.26f), ToggleEffects);
+            weatherButtonText = MakeActionButton(pausePanel.transform, "ПОГОДА: ЯСНО", new Vector2(0.5f, 0.15f), CycleWeather);
+            MakeActionButton(pausePanel.transform, "СОХРАНИТЬ ИГРУ", new Vector2(0.5f, 0.04f), SaveGame);
             pausePanel.SetActive(false);
         }
 
@@ -398,6 +402,12 @@ namespace NeonRush.UI
         {
             AudioOptions.EffectsVolume = AudioOptions.EffectsVolume > 0.1f ? 0f : 1f;
             AudioOptions.Apply(null);
+        }
+
+        private void CycleWeather()
+        {
+            if (WeatherController.Instance != null)
+                WeatherController.Instance.SetRain(!WeatherController.Instance.Rain);
         }
 
         private void SaveGame()
