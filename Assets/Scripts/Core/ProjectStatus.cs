@@ -1,6 +1,7 @@
 using UnityEngine;
 using NeonRush.Player;
 using NeonRush.Vehicles;
+using NeonRush.Systems;
 
 namespace NeonRush.Core
 {
@@ -12,9 +13,6 @@ namespace NeonRush.Core
         private void Start()
         {
             player = FindObjectOfType<PlayerController>();
-            SaveSystem.Load();
-            if (player != null && !player.IsDriving)
-                player.transform.position = SaveSystem.LoadPosition(player.transform.position);
         }
 
         private void Update()
@@ -29,17 +27,27 @@ namespace NeonRush.Core
         {
             if (player == null) player = FindObjectOfType<PlayerController>();
             if (player == null) return;
-            Vector3 position = player.IsDriving && player.CurrentVehicle != null
-                ? player.CurrentVehicle.transform.position
-                : player.transform.position;
-            SaveSystem.Current.playerPosition = position;
             VehicleController vehicle = player.IsDriving && player.CurrentVehicle != null
                 ? player.CurrentVehicle
                 : (VehicleSpawner.Instance != null ? VehicleSpawner.Instance.Current : null);
+
             if (vehicle != null)
             {
+                SaveSystem.Current.vehiclePosition = vehicle.transform.position;
+                SaveSystem.Current.vehicleRotationY = vehicle.transform.eulerAngles.y;
+                SaveSystem.Current.hasVehiclePosition = true;
                 FuelSystem fuel = vehicle.GetComponent<FuelSystem>();
                 if (fuel != null) SaveSystem.Current.vehicleFuel = fuel.FuelLitres;
+            }
+
+            SaveSystem.Current.playerPosition = player.IsDriving && vehicle != null
+                ? vehicle.transform.position + vehicle.transform.right * 2.4f + Vector3.up * 0.1f
+                : player.transform.position;
+
+            if (WeatherController.Instance != null)
+            {
+                SaveSystem.Current.timeOfDay = WeatherController.Instance.TimeOfDay;
+                SaveSystem.Current.rain = WeatherController.Instance.Rain;
             }
             SaveSystem.Save();
         }
