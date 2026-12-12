@@ -12,6 +12,7 @@ namespace NeonRush.InputSystem
         public static bool CameraPressed;
         public static bool MenuPressed;
         public static bool MapPressed;
+        public static bool PhotoPressed;
 
         public static void SetLeft(bool pressed)
         {
@@ -36,6 +37,7 @@ namespace NeonRush.InputSystem
             CameraPressed = false;
             MenuPressed = false;
             MapPressed = false;
+            PhotoPressed = false;
         }
 
         public static void ResetAll()
