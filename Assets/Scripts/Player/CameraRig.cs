@@ -2,6 +2,7 @@ using UnityEngine;
 using NeonRush.InputSystem;
 using NeonRush.Player;
 using NeonRush.Vehicles;
+using UnityEngine.EventSystems;
 
 namespace NeonRush.CameraSystem
 {
@@ -17,6 +18,7 @@ namespace NeonRush.CameraSystem
         public float LookSensitivity = 2f;
         private float yaw;
         private float pitch = 8f;
+        private float photoDistance = 9f;
         private Camera cameraComponent;
 
         private void Awake()
@@ -38,6 +40,12 @@ namespace NeonRush.CameraSystem
             if (target == null) return;
 
             yaw = Mathf.LerpAngle(yaw, target.eulerAngles.y, Time.deltaTime * 5f);
+            if (PhotoModeController.IsActive)
+            {
+                UpdatePhotoCamera(target, inCar);
+                return;
+            }
+            cameraComponent.fieldOfView = 60f;
             if (FirstPerson)
             {
                 Vector3 local = inCar ? new Vector3(-0.42f, 1.42f, 0.42f) : new Vector3(0f, 1.55f, 0.05f);
@@ -59,6 +67,35 @@ namespace NeonRush.CameraSystem
 
             transform.position = Vector3.Lerp(transform.position, desired, Time.deltaTime * FollowSmooth);
             transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(focus - transform.position), Time.deltaTime * FollowSmooth);
+        }
+
+        private void UpdatePhotoCamera(Transform target, bool inCar)
+        {
+            if (cameraComponent != null) cameraComponent.fieldOfView = 38f;
+            float mouseX = Input.GetAxis("Mouse X");
+            float mouseY = Input.GetAxis("Mouse Y");
+            yaw += mouseX * 3.2f;
+            pitch = Mathf.Clamp(pitch - mouseY * 3.2f, -12f, 65f);
+
+            if (Input.touchCount == 1)
+            {
+                Touch touch = Input.GetTouch(0);
+                bool overUi = EventSystem.current != null && EventSystem.current.IsPointerOverGameObject(touch.fingerId);
+                if (touch.phase == TouchPhase.Moved && !overUi)
+                {
+                    yaw += touch.deltaPosition.x * 0.12f;
+                    pitch = Mathf.Clamp(pitch - touch.deltaPosition.y * 0.12f, -12f, 65f);
+                }
+            }
+
+            Vector3 focus = target.position + Vector3.up * (inCar ? 1.15f : 1.4f);
+            Quaternion orbit = Quaternion.Euler(pitch, yaw, 0f);
+            Vector3 direction = -orbit * Vector3.forward;
+            Vector3 desired = focus + direction * photoDistance;
+            if (Physics.SphereCast(focus, 0.2f, direction, out RaycastHit hit, photoDistance, ~0, QueryTriggerInteraction.Ignore))
+                desired = focus + direction * Mathf.Max(0.7f, hit.distance - 0.15f);
+            transform.position = Vector3.Lerp(transform.position, desired, Time.unscaledDeltaTime * 8f);
+            transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(focus - transform.position), Time.unscaledDeltaTime * 8f);
         }
     }
 }
