@@ -17,12 +17,8 @@ namespace NeonRush.InputSystem
         {
             switch (Action)
             {
-                case TouchAction.Left:
-                    MobileInput.Steer = pressed ? -1f : (MobileInput.Steer < 0f ? 0f : MobileInput.Steer);
-                    break;
-                case TouchAction.Right:
-                    MobileInput.Steer = pressed ? 1f : (MobileInput.Steer > 0f ? 0f : MobileInput.Steer);
-                    break;
+                case TouchAction.Left: MobileInput.SetLeft(pressed); break;
+                case TouchAction.Right: MobileInput.SetRight(pressed); break;
                 case TouchAction.Throttle: MobileInput.Throttle = pressed ? 1f : 0f; break;
                 case TouchAction.Brake: MobileInput.Brake = pressed ? 1f : 0f; break;
                 case TouchAction.Handbrake: MobileInput.Handbrake = pressed; break;
