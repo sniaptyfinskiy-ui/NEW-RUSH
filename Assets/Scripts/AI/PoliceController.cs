@@ -85,8 +85,8 @@ namespace NeonRush.AI
 
         private void CreateSirenLights()
         {
-            redLight = CreateEmergencyLight("Siren_Red", new Color(1f, 0.025f, 0.015f), new Vector3(-0.45f, 0.68f, 0f));
-            blueLight = CreateEmergencyLight("Siren_Blue", new Color(0.02f, 0.22f, 1f), new Vector3(0.45f, 0.68f, 0f));
+            redLight = CreateEmergencyLight("Siren_Red", new Color(1f, 0.025f, 0.015f), new Vector3(-0.45f, 1.84f, 0f));
+            blueLight = CreateEmergencyLight("Siren_Blue", new Color(0.02f, 0.22f, 1f), new Vector3(0.45f, 1.84f, 0f));
         }
 
         private Light CreateEmergencyLight(string lightName, Color color, Vector3 localPosition)
