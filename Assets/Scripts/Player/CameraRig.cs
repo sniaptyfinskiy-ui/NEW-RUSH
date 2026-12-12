@@ -25,11 +25,12 @@ namespace NeonRush.CameraSystem
         {
             cameraComponent = GetComponent<Camera>();
             cameraComponent.nearClipPlane = 0.08f;
+            cameraComponent.allowDynamicResolution = true;
         }
 
         private void LateUpdate()
         {
-            if (MobileInput.CameraPressed)
+            if (MobileInput.CameraPressed || Input.GetKeyDown(KeyCode.C))
             {
                 FirstPerson = !FirstPerson;
                 MobileInput.CameraPressed = false;
