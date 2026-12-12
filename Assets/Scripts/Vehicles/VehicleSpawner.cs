@@ -38,7 +38,12 @@ namespace NeonRush.Vehicles
             spawnPosition.y = 0.08f;
             Quaternion spawnRotation = Quaternion.Euler(0f, Player.transform.eulerAngles.y, 0f);
 
-            if (Current != null) Destroy(Current.gameObject);
+            if (Current != null)
+            {
+                FuelSystem previousFuel = Current.GetComponent<FuelSystem>();
+                if (previousFuel != null) SaveSystem.Current.vehicleFuel = previousFuel.FuelLitres;
+                Destroy(Current.gameObject);
+            }
             Current = VehicleFactory.CreateVehicle(SaveSystem.Current.selectedVehicle, spawnPosition);
             Current.transform.rotation = spawnRotation;
             NeonRush.Systems.VehicleUpgradeService.Apply(Current);
