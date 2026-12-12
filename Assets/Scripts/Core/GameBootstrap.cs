@@ -20,6 +20,7 @@ namespace NeonRush.Core
             CityGenerator city = gameObject.AddComponent<CityGenerator>();
             city.Generate();
             gameObject.AddComponent<WeatherController>();
+            gameObject.AddComponent<WantedSystem>();
             gameObject.AddComponent<ProjectStatus>();
 
             VehicleController car = VehicleFactory.CreateStarterCar(new Vector3(0f, 0.05f, -8f));
@@ -45,12 +46,24 @@ namespace NeonRush.Core
             rig.Player = player;
             rig.Vehicle = car;
 
-            GameObject traffic = new GameObject("Traffic_Car_01");
-            traffic.transform.position = new Vector3(-18f, 0.7f, -8f);
-            traffic.AddComponent<TrafficVehicle>();
+            TrafficSpawner traffic = gameObject.AddComponent<TrafficSpawner>();
+            traffic.VehicleCount = 8;
+            traffic.Spawn();
 
-            GameObject police = new GameObject("Police_AI");
+            GameObject pedestrian = GameObject.CreatePrimitive(PrimitiveType.Capsule);
+            pedestrian.name = "Pedestrian_NPC_01";
+            pedestrian.transform.position = new Vector3(8f, 1f, 5f);
+            pedestrian.transform.localScale = new Vector3(0.65f, 1f, 0.65f);
+            pedestrian.AddComponent<PedestrianWalker>().Waypoints = new[]
+            {
+                new Vector3(8f, 1f, 5f), new Vector3(18f, 1f, 5f),
+                new Vector3(18f, 1f, 16f), new Vector3(8f, 1f, 16f)
+            };
+
+            GameObject police = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            police.name = "Police_AI_Blockout";
             police.transform.position = new Vector3(18f, 0.7f, 12f);
+            police.transform.localScale = new Vector3(1.8f, 1.1f, 3.8f);
             police.AddComponent<PoliceController>().Target = car.transform;
 
             GameHUD hud = gameObject.AddComponent<GameHUD>();
