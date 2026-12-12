@@ -16,7 +16,6 @@ namespace NeonRush.Core
             Application.targetFrameRate = 60;
             Screen.orientation = ScreenOrientation.LandscapeLeft;
             SaveSystem.Load();
-            SaveSystem.PlayerName = "нона";
             GraphicsOptions.ApplySavedSettings();
             AudioOptions.Apply(null);
 
@@ -38,7 +37,7 @@ namespace NeonRush.Core
             if (startingFuel != null) startingFuel.SetFuel(SaveSystem.Current.vehicleFuel);
 
             GameObject playerObject = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-            playerObject.name = "Player_нона";
+            playerObject.name = "Player_" + SaveSystem.PlayerName;
             playerObject.tag = "Player";
             playerObject.transform.position = playerSpawn;
             Object.Destroy(playerObject.GetComponent<CapsuleCollider>());
