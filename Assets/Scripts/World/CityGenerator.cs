@@ -45,7 +45,7 @@ namespace NeonRush.World
                 BuildStreetFurniture(center);
             }
 
-            BuildParkingLot(new Vector3(-BlockSize * 0.55f, 0f, -BlockSize * 0.55f));
+            BuildParkingLot(new Vector3(-BlockSize * 2f, 0f, 0f));
             BuildWaterfront(new Vector3(0f, 0f, cityRadius * 0.78f));
         }
 
@@ -158,6 +158,76 @@ namespace NeonRush.World
                 CreateCube("LoadingDoor", building.transform, new Vector3(0f, 1.65f, size.z * 0.5f + 0.04f),
                     new Vector3(3.2f, 3.2f, 0.1f), lampMaterial, false);
             }
+
+            BuildInterior(building.transform, size, position, "Building_" + gx + "_" + gz + "_" + index);
+        }
+
+        private void BuildInterior(Transform building, Vector3 size, Vector3 worldPosition, string roomName)
+        {
+            GameObject interior = new GameObject(roomName + "_Interior");
+            interior.transform.SetParent(transform, false);
+            interior.transform.localPosition = worldPosition + Vector3.down * 100f;
+
+            Vector3 roomSize = new Vector3(Mathf.Max(7f, size.x - 1.4f), 3.2f, Mathf.Max(7f, size.z - 1.4f));
+            CreateCube("InteriorFloor", interior.transform, new Vector3(0f, 0f, 0f),
+                new Vector3(roomSize.x, 0.2f, roomSize.z), sidewalk, true);
+            CreateCube("InteriorCeiling", interior.transform, new Vector3(0f, roomSize.y, 0f),
+                new Vector3(roomSize.x, 0.18f, roomSize.z), facadeB, true);
+            CreateCube("InteriorWall_Back", interior.transform, new Vector3(0f, roomSize.y * 0.5f, -roomSize.z * 0.5f),
+                new Vector3(roomSize.x, roomSize.y, 0.18f), facadeB, true);
+            CreateCube("InteriorWall_Left", interior.transform, new Vector3(-roomSize.x * 0.5f, roomSize.y * 0.5f, 0f),
+                new Vector3(0.18f, roomSize.y, roomSize.z), facadeB, true);
+            CreateCube("InteriorWall_Right", interior.transform, new Vector3(roomSize.x * 0.5f, roomSize.y * 0.5f, 0f),
+                new Vector3(0.18f, roomSize.y, roomSize.z), facadeB, true);
+            CreateCube("InteriorFrontWall_Left", interior.transform, new Vector3(-roomSize.x * 0.31f, roomSize.y * 0.5f, roomSize.z * 0.5f),
+                new Vector3(roomSize.x * 0.38f, roomSize.y, 0.18f), facadeB, true);
+            CreateCube("InteriorFrontWall_Right", interior.transform, new Vector3(roomSize.x * 0.31f, roomSize.y * 0.5f, roomSize.z * 0.5f),
+                new Vector3(roomSize.x * 0.38f, roomSize.y, 0.18f), facadeB, true);
+
+            CreateCube("InteriorSofa", interior.transform, new Vector3(-1.6f, 0.55f, -1.5f),
+                new Vector3(2.4f, 0.75f, 0.9f), facadeC, true);
+            CreateCube("InteriorTable", interior.transform, new Vector3(1.3f, 0.45f, -0.4f),
+                new Vector3(1.5f, 0.12f, 1.1f), lampMaterial, true);
+            CreateCube("InteriorCounter", interior.transform, new Vector3(2.7f, 0.55f, 2.0f),
+                new Vector3(1.1f, 1.1f, 2.2f), facadeA, true);
+
+            GameObject interiorLightObject = new GameObject("InteriorLight");
+            interiorLightObject.transform.SetParent(interior.transform, false);
+            interiorLightObject.transform.localPosition = new Vector3(0f, 2.85f, 0f);
+            Light interiorLight = interiorLightObject.AddComponent<Light>();
+            interiorLight.type = LightType.Point;
+            interiorLight.range = 16f;
+            interiorLight.intensity = 1.1f;
+
+            GameObject outsideDestination = new GameObject("OutsideDestination");
+            outsideDestination.transform.SetParent(building, false);
+            outsideDestination.transform.localPosition = new Vector3(0f, 0.1f, size.z * 0.5f + 2.4f);
+
+            GameObject insideDestination = new GameObject("InsideDestination");
+            insideDestination.transform.SetParent(interior.transform, false);
+            insideDestination.transform.localPosition = new Vector3(0f, 0.12f, 0f);
+
+            CreatePortalTrigger(building, "EnterInterior", new Vector3(0f, 1.05f, size.z * 0.5f + 0.25f),
+                new Vector3(2.1f, 2.2f, 0.8f), insideDestination.transform, roomName);
+
+            CreatePortalTrigger(interior.transform, "ExitInterior", new Vector3(0f, 1.05f, roomSize.z * 0.5f - 0.55f),
+                new Vector3(2.1f, 2.2f, 0.8f), outsideDestination.transform, "Street");
+        }
+
+        private void CreatePortalTrigger(Transform parent, string name, Vector3 localPosition, Vector3 size, Transform destination, string locationName)
+        {
+            GameObject trigger = new GameObject(name);
+            trigger.transform.SetParent(parent, false);
+            trigger.transform.localPosition = localPosition;
+            BoxCollider collider = trigger.AddComponent<BoxCollider>();
+            collider.isTrigger = true;
+            collider.size = size;
+            Rigidbody body = trigger.AddComponent<Rigidbody>();
+            body.isKinematic = true;
+            body.useGravity = false;
+            InteriorPortal portal = trigger.AddComponent<InteriorPortal>();
+            portal.Destination = destination;
+            portal.LocationName = locationName;
         }
 
         private Mesh BuildWindowMesh(Vector3 buildingSize, int floors)
