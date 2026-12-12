@@ -28,7 +28,7 @@ namespace NeonRush.Core
             GameObject playerObject = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             playerObject.name = "Player_нона";
             playerObject.tag = "Player";
-            playerObject.transform.position = new Vector3(2f, 1f, -8f);
+            playerObject.transform.position = new Vector3(2f, 0f, -8f);
             Object.Destroy(playerObject.GetComponent<CapsuleCollider>());
             playerObject.AddComponent<CharacterController>();
             PlayerController player = playerObject.AddComponent<PlayerController>();
