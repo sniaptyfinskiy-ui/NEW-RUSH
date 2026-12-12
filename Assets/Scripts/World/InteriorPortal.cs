@@ -6,15 +6,23 @@ namespace NeonRush.World
     public sealed class InteriorPortal : MonoBehaviour
     {
         public Transform Destination;
-        private void Reset() => GetComponent<Collider>().isTrigger = true;
+        public string LocationName = "Interior";
 
-        private void OnTriggerEnter(Collider other)
+        private void Reset()
         {
-            if (Destination == null || !other.CompareTag("Player")) return;
-            CharacterController cc = other.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;
-            other.transform.position = Destination.position;
-            if (cc != null) cc.enabled = true;
+            Collider portalCollider = GetComponent<Collider>();
+            portalCollider.isTrigger = true;
+        }
+
+        public bool Activate(Transform actor)
+        {
+            if (actor == null || Destination == null) return false;
+            CharacterController controller = actor.GetComponent<CharacterController>();
+            if (controller != null) controller.enabled = false;
+            actor.SetParent(null, true);
+            actor.SetPositionAndRotation(Destination.position, Destination.rotation);
+            if (controller != null) controller.enabled = true;
+            return true;
         }
     }
 }
