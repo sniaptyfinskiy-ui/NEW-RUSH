@@ -3,7 +3,7 @@
 Offline single-player 3D open-world driving simulator for Android.
 
 ## Project status
-Project setup and technical planning. No playable build or APK has been produced yet.
+The Unity source prototype is under active development. Procedural world generation, vehicle systems, gameplay loops, save data and Android build automation are in the repository. No playable APK has been built or verified yet.
 
 ## Locked technical decisions
 - Android ARM64 APK
@@ -17,9 +17,9 @@ Project setup and technical planning. No playable build or APK has been produced
 - No mandatory story missions
 
 ## Core systems
-Vehicle physics, player movement, traffic and pedestrians, police AI, dynamic weather, enterable interiors, homes, garages, vehicle customization, optional car events and photo mode.
+Vehicle physics, multiple vehicle profiles, traffic and pedestrians, police pursuit, traffic signals, dynamic weather, enterable interiors, purchasable homes, garages, fuel, vehicle tuning, optional drift and drag events, car meets and photo mode.
 
 ## Development approach
-Development is organized in packages of four stages. Each package must be integrated and tested before moving to the next. Do not claim a feature or APK is complete until it has actually been built and tested.
+Development is organized in packages of four stages. Each package must be integrated and tested before moving on. Do not claim a feature or APK is complete until it has actually been built and tested.
 
-See [Technical Specification](docs/TECHNICAL_SPEC.md) and [Roadmap](docs/ROADMAP.md).
+See [Technical Specification](docs/TECHNICAL_SPEC.md), [Roadmap](docs/ROADMAP.md), [Build Status](docs/BUILD_STATUS.md) and [Cloud Build](docs/CLOUD_BUILD.md).
