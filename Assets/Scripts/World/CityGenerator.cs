@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using NeonRush.Systems;
+using NeonRush.AI;
 
 namespace NeonRush.World
 {
@@ -43,6 +44,7 @@ namespace NeonRush.World
             {
                 Vector3 center = new Vector3(x * BlockSize, 0f, z * BlockSize);
                 BuildRoadCross(center);
+                CreateTrafficSignal(center);
                 BuildBlock(center, x, z);
                 BuildStreetFurniture(center);
             }
@@ -108,6 +110,14 @@ namespace NeonRush.World
                 CreateCube("RoadDivider_EW", transform, center + new Vector3(0f, 0.095f, line * 0.18f),
                     new Vector3(BlockSize, 0.018f, 0.09f), roadLine, false);
             }
+        }
+
+        private void CreateTrafficSignal(Vector3 center)
+        {
+            GameObject signal = new GameObject("TrafficSignal");
+            signal.transform.SetParent(transform, false);
+            signal.transform.localPosition = center;
+            signal.AddComponent<TrafficSignal>();
         }
 
         private void BuildBlock(Vector3 center, int gridX, int gridZ)
