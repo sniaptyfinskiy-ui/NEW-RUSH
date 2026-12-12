@@ -33,6 +33,7 @@ namespace NeonRush.UI
         private Text paintUpgradeText;
         private Text weatherButtonText;
         private RectTransform mapMarker;
+        private RectTransform vehicleMapMarker;
         private CanvasGroup drivingControls;
         private bool paused;
 
@@ -209,7 +210,15 @@ namespace NeonRush.UI
             mapMarker.sizeDelta = new Vector2(22, 22);
             Image markerImage = marker.AddComponent<Image>();
             markerImage.color = new Color(0.1f, 0.85f, 1f, 1f);
-            MakeText(mapPanel.transform, "ВАШЕ ПОЛОЖЕНИЕ", new Vector2(0.5f, 0.16f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
+
+            GameObject vehicleMarker = new GameObject("OwnedVehicleMapMarker");
+            vehicleMarker.transform.SetParent(mapRect, false);
+            vehicleMapMarker = vehicleMarker.AddComponent<RectTransform>();
+            vehicleMapMarker.sizeDelta = new Vector2(16f, 16f);
+            Image vehicleMarkerImage = vehicleMarker.AddComponent<Image>();
+            vehicleMarkerImage.color = new Color(1f, 0.72f, 0.12f, 1f);
+
+            MakeText(mapPanel.transform, "ГОЛУБОЙ — ИГРОК   /   ЖЁЛТЫЙ — АВТО", new Vector2(0.5f, 0.16f), new Vector2(500, 42), 16, TextAnchor.MiddleCenter);
             MakeActionButton(mapPanel.transform, "ЗАКРЫТЬ", new Vector2(0.5f, 0.08f), () => mapPanel.SetActive(false));
             mapPanel.SetActive(false);
         }
@@ -247,6 +256,19 @@ namespace NeonRush.UI
             Vector3 position = player.IsDriving && player.CurrentVehicle != null
                 ? player.CurrentVehicle.transform.position : player.transform.position;
             mapMarker.anchoredPosition = new Vector2(Mathf.Clamp(position.x * 2.2f, -250f, 250f), Mathf.Clamp(position.z * 2.2f, -205f, 205f));
+
+            VehicleController ownedVehicle = VehicleSpawner.Instance != null ? VehicleSpawner.Instance.Current : null;
+            if (vehicleMapMarker != null)
+            {
+                vehicleMapMarker.gameObject.SetActive(ownedVehicle != null);
+                if (ownedVehicle != null)
+                {
+                    Vector3 carPosition = ownedVehicle.transform.position;
+                    vehicleMapMarker.anchoredPosition = new Vector2(
+                        Mathf.Clamp(carPosition.x * 2.2f, -250f, 250f),
+                        Mathf.Clamp(carPosition.z * 2.2f, -205f, 205f));
+                }
+            }
         }
 
         private void BuildGaragePanel(Transform parent)
@@ -264,8 +286,8 @@ namespace NeonRush.UI
                 MakeActionButton(garagePanel.transform, definition.DisplayName + "  /  " + action,
                     new Vector2(0.5f, anchors[i]), () => PurchaseAndSelectVehicle(id));
             }
-            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.11f), OpenTuning);
-            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.02f), CloseGarage);
+            MakeActionButton(garagePanel.transform, "ТЮНИНГ", new Vector2(0.5f, 0.13f), OpenTuning);
+            MakeActionButton(garagePanel.transform, "НАЗАД", new Vector2(0.5f, 0.06f), CloseGarage);
             garagePanel.SetActive(false);
         }
 
