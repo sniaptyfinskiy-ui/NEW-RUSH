@@ -43,6 +43,7 @@ namespace NeonRush.Vehicles
         private bool handbrakeInput;
         private bool brakeWasPressed;
 
+        public string VehicleId = "starter_sedan";
         public Rigidbody Body => body;
         public bool IsPlayerControlled { get; set; }
         public float SpeedKmh => body == null ? 0f : body.linearVelocity.magnitude * 3.6f;
