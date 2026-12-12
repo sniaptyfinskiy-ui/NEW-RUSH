@@ -1,0 +1,29 @@
+using UnityEngine;
+using UnityEngine.EventSystems;
+
+namespace NeonRush.InputSystem
+{
+    public enum TouchAction { Left, Right, Throttle, Brake, Handbrake, Interact, Camera }
+
+    public sealed class TouchButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerExitHandler
+    {
+        public TouchAction Action;
+        public void OnPointerDown(PointerEventData eventData) => Set(true);
+        public void OnPointerUp(PointerEventData eventData) => Set(false);
+        public void OnPointerExit(PointerEventData eventData) => Set(false);
+
+        private void Set(bool pressed)
+        {
+            switch (Action)
+            {
+                case TouchAction.Left: MobileInput.Steer = pressed ? -1f : (MobileInput.Steer < 0 ? 0f : MobileInput.Steer); break;
+                case TouchAction.Right: MobileInput.Steer = pressed ? 1f : (MobileInput.Steer > 0 ? 0f : MobileInput.Steer); break;
+                case TouchAction.Throttle: MobileInput.Throttle = pressed ? 1f : 0f; break;
+                case TouchAction.Brake: MobileInput.Brake = pressed ? 1f : 0f; break;
+                case TouchAction.Handbrake: MobileInput.Handbrake = pressed; break;
+                case TouchAction.Interact: if (pressed) MobileInput.InteractPressed = true; break;
+                case TouchAction.Camera: if (pressed) MobileInput.CameraPressed = true; break;
+            }
+        }
+    }
+}
