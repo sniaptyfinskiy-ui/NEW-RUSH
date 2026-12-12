@@ -1,43 +1,47 @@
 # Cloud Android Build — phone-only workflow
 
-This repository is prepared for Unity Build Automation. A desktop Unity Editor is not required on the user's phone for the cloud build itself.
+A desktop Unity Editor is not required on the phone if Unity Build Automation is available for the Unity account. The project can be connected to GitHub and built in Unity's cloud dashboard.
 
-## 1. Open the correct Unity Cloud project
-1. Sign in at https://cloud.unity.com/.
-2. Open the existing NEON RUSH project in the sniaptyfinskiy organization.
-3. Open Development → Build Automation → Configurations.
-4. If Build Automation is not listed under Shortcuts, add it from the Development menu.
+## 1. Create or open a Unity Cloud project
+
+1. Open https://cloud.unity.com/ in a browser and sign in.
+2. Create a Unity project for NEON RUSH, or open the project already created for it.
+3. Open Development → Build Automation. If it is not shown, add it from the Development menu.
+4. Create an Android build configuration.
 
 ## 2. Connect GitHub
+
 1. In Build Automation, select Get started / Configure source control.
 2. Select GitHub as the source control provider.
 3. Authorize Unity to read the public repository.
 4. Select `sniaptyfinskiy-ui/NEW-RUSH` and branch `main`.
-5. Do not share a GitHub token in ChatGPT. Enter credentials only in the Unity Dashboard.
-6. For a fine-grained GitHub token, the minimum repository permission for a read-only build is Contents: Read-only. Webhooks read/write is only needed if enabling automatic builds.
+5. Keep the project subfolder empty: the Unity project root is the repository root.
+6. Do not share a GitHub token in ChatGPT. Enter credentials only in the Unity Dashboard.
 
-## 3. Create an Android target
+## 3. Configure the Android target
+
 Use Quick target setup or Target setup:
 - Target name: NEON-RUSH-Android
 - Branch: main
-- Project subfolder: leave empty (Unity project root is repository root)
-- Unity version: auto-detect from ProjectSettings/ProjectVersion.txt (6000.0.40f1)
+- Project subfolder: empty
+- Unity version: auto-detect from `ProjectSettings/ProjectVersion.txt` (6000.0.40f1)
 - Platform: Android
 - Architecture: ARM64
 - Output: APK, not Android App Bundle
 - Orientation: Landscape
 - Build type: Development build for the first validation build
 
-Save the configuration and run the first build.
+The Editor setup script creates the URP asset, startup scene and Android player settings when Unity imports the project. If the scene has not appeared, use **NEON RUSH → Prepare Android Project** in the Unity Editor.
 
-## 4. Download and test
-When the build finishes successfully, download the APK from Build Automation build history and install it on the Android phone. Test launch, controls, camera switching, vehicle physics, offline operation and save/load.
+## 4. Run, download and test
 
-## Important
-The repository currently contains a source foundation and a runtime blockout scene generator, not the finished game. The first cloud build is a compile/install validation build. Production vehicle models, polished city art, complete gameplay systems and device performance tuning remain development work. Do not distribute a build as NEON RUSH 1.0 until those systems are implemented and tested.
+1. Save the build configuration and run the first build.
+2. Wait for the cloud build to finish.
+3. Download the APK from Build Automation build history.
+4. Install it on the Android phone.
+5. Test launch, controls, camera switching, vehicle physics, offline operation and save/load.
 
-
-## Alternative: build from GitHub Actions
+## Alternative: GitHub Actions build
 
 The repository also includes a manual workflow at **Actions → NEON RUSH Android APK → Run workflow**. It builds a Development ARM64 APK and attaches it to the completed workflow run.
 
@@ -48,4 +52,8 @@ GameCI activation is required. For a Unity Personal license:
 4. Open **Actions → NEON RUSH Android APK → Run workflow**.
 5. When the run succeeds, open its Artifacts section and download `NEON-RUSH-Android-APK`.
 
-Never paste Unity credentials or license contents into ChatGPT, issues, or source files. If a Unity license file is not available, use Unity Build Automation instead; it manages the cloud build environment separately.
+Never paste Unity credentials or license contents into ChatGPT, issues or source files. If a Unity license file is not available, use Unity Build Automation instead; it manages the cloud build environment separately.
+
+## Important
+
+The current repository is a source prototype and procedural blockout, not a finished game. The first cloud build is a compile/install validation build. Production vehicle models, polished city art, gameplay balancing, performance tuning and device testing remain development work. Do not distribute a build as NEON RUSH 1.0 until those systems are implemented and tested.
