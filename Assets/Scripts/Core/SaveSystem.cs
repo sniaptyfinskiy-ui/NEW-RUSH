@@ -10,7 +10,7 @@ namespace NeonRush.Core
         public int version = 1;
         public string playerName = "нона";
         public int cash = 25000;
-        public Vector3 playerPosition = new Vector3(2f, 0f, -8f);
+        public Vector3 playerPosition = new Vector3(2.5f, 0f, -2f);
         public string selectedVehicle = "starter_sedan";
         public string[] ownedVehicles = { "starter_sedan" };
         public float masterVolume = 1f;
