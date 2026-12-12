@@ -35,3 +35,17 @@ When the build finishes successfully, download the APK from Build Automation bui
 
 ## Important
 The repository currently contains a source foundation and a runtime blockout scene generator, not the finished game. The first cloud build is a compile/install validation build. Production vehicle models, polished city art, complete gameplay systems and device performance tuning remain development work. Do not distribute a build as NEON RUSH 1.0 until those systems are implemented and tested.
+
+
+## Alternative: build from GitHub Actions
+
+The repository also includes a manual workflow at **Actions → NEON RUSH Android APK → Run workflow**. It builds a Development ARM64 APK and attaches it to the completed workflow run.
+
+GameCI activation is required. For a Unity Personal license:
+1. Obtain the Unity `.ulf` license file from Unity Hub on a computer where the Unity Personal license has been activated.
+2. In GitHub, open **Settings → Secrets and variables → Actions**.
+3. Add repository secrets named `UNITY_LICENSE` (the full contents of the `.ulf` file), `UNITY_EMAIL` and `UNITY_PASSWORD`.
+4. Open **Actions → NEON RUSH Android APK → Run workflow**.
+5. When the run succeeds, open its Artifacts section and download `NEON-RUSH-Android-APK`.
+
+Never paste Unity credentials or license contents into ChatGPT, issues, or source files. If a Unity license file is not available, use Unity Build Automation instead; it manages the cloud build environment separately.
