@@ -326,6 +326,7 @@ namespace NeonRush.World
 
         private void BuildParkingLot(Vector3 center)
         {
+            CreateCube("GarageAccessRoad", transform, center + new Vector3(21f, 0.02f, 0f), new Vector3(42f, 0.12f, RoadWidth), asphalt, false);
             CreateCube("ParkingLot", transform, center + new Vector3(0f, 0.04f, 0f), new Vector3(24f, 0.1f, 18f), asphalt, false);
             for (int i = -4; i <= 4; i++)
             {
