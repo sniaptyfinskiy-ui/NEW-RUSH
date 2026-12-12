@@ -36,8 +36,14 @@ namespace NeonRush.Systems
 
         public bool Register(VehicleController vehicle)
         {
-            if (vehicle == null || vehicle != nearbyVehicle || !vehicle.IsPlayerControlled || vehicle.SpeedKmh > 12f)
+            if (vehicle == null || vehicle != nearbyVehicle || !vehicle.IsPlayerControlled)
                 return false;
+            if (vehicle.SpeedKmh > 12f)
+            {
+                Status = "ОСТАНОВИТЕСЬ ДЛЯ УЧАСТИЯ В АВТОСЛЁТЕ";
+                StatusUntil = Time.unscaledTime + 5f;
+                return false;
+            }
             if (RegisteredVehicles.Contains(vehicle.VehicleId))
             {
                 Status = "ЭТОТ АВТОМОБИЛЬ УЖЕ УЧАСТВОВАЛ ВО ВСТРЕЧЕ";
