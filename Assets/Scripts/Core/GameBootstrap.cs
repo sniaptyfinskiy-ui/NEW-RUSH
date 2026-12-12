@@ -70,7 +70,7 @@ namespace NeonRush.Core
             pedestrians.Count = 12;
             pedestrians.Spawn();
 
-            VehicleController policeVehicle = VehicleFactory.CreateVehicle("starter_sedan", new Vector3(-18f, 0.05f, 28f));
+            VehicleController policeVehicle = VehicleFactory.CreateVehicle("starter_sedan", new Vector3(-42f, 0.05f, 42f));
             policeVehicle.name = "NEON_RUSH_POLICE";
             policeVehicle.enabled = false;
             policeVehicle.Body.isKinematic = true;
@@ -111,7 +111,7 @@ namespace NeonRush.Core
             policeController.Player = player;
             policeController.PatrolPoints = new[]
             {
-                new Vector3(-18f, 0.05f, 28f), new Vector3(42f, 0.05f, 28f),
+                new Vector3(-42f, 0.05f, 42f), new Vector3(42f, 0.05f, 42f),
                 new Vector3(42f, 0.05f, -42f), new Vector3(-42f, 0.05f, -42f)
             };
 
