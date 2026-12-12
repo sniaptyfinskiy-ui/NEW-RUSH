@@ -107,6 +107,8 @@ namespace NeonRush.Core
                 current.ownedHomes = Array.Empty<string>();
             if (string.IsNullOrWhiteSpace(current.selectedVehicle))
                 current.selectedVehicle = "starter_sedan";
+            if (string.IsNullOrWhiteSpace(current.playerName))
+                current.playerName = "нона";
             current.cash = Mathf.Max(0, current.cash);
             current.vehicleFuel = Mathf.Clamp(current.vehicleFuel, 0f, 55f);
             current.resolutionScale = Mathf.Clamp(current.resolutionScale, 0.6f, 1f);
