@@ -31,9 +31,8 @@ namespace NeonRush.World
                 float pz = (i < 2 ? -offset : offset);
                 float height = Random.Range(9f, 25f);
                 Color color = Color.Lerp(new Color(0.27f, 0.3f, 0.34f), new Color(0.53f, 0.48f, 0.4f), Random.value);
-                GameObject building = CreatePrimitive("Building_" + x + "_" + z + "_" + i, PrimitiveType.Cube,
+                CreatePrimitive("Building_" + x + "_" + z + "_" + i, PrimitiveType.Cube,
                     center + new Vector3(px, height * 0.5f, pz), new Vector3(12f, height, 13f), color);
-                building.AddComponent<World.InteriorPortal>();
             }
         }
 
