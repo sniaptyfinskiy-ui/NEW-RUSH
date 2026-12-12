@@ -33,6 +33,7 @@ namespace NeonRush.Vehicles
         public bool ABS = true;
         public float SuspensionSpring = 36000f;
         public float SuspensionDamper = 4600f;
+        public float TireGripMultiplier = 1f;
 
         private Rigidbody body;
         private float engineRPM;
@@ -112,6 +113,7 @@ namespace NeonRush.Vehicles
             ApplySteering();
             ApplyPowertrain();
             ApplyBrakes();
+            ApplySurfaceGrip();
             UpdateWheelVisuals();
             body.AddForce(-transform.up * Downforce * body.linearVelocity.sqrMagnitude * 0.08f, ForceMode.Force);
         }
@@ -218,12 +220,30 @@ namespace NeonRush.Vehicles
                     if (Mathf.Abs(hit.forwardSlip) > 0.45f) torque *= 0.55f;
                 }
                 wheel.brakeTorque = torque;
-                if (i >= 2)
-                {
-                    WheelFrictionCurve sideways = wheel.sidewaysFriction;
-                    sideways.stiffness = handbrakeInput ? 0.58f : 1.2f;
-                    wheel.sidewaysFriction = sideways;
-                }
+
+            }
+        }
+
+        private void ApplySurfaceGrip()
+        {
+            float wetness = NeonRush.Systems.WeatherController.Instance != null
+                ? NeonRush.Systems.WeatherController.Instance.Wetness : 0f;
+            float wetGrip = Mathf.Lerp(1f, 0.68f, Mathf.Clamp01(wetness));
+            float upgradeGrip = Mathf.Max(0.5f, TireGripMultiplier);
+
+            for (int i = 0; i < Wheels.Length; i++)
+            {
+                WheelCollider wheel = Wheels[i];
+                if (wheel == null) continue;
+
+                WheelFrictionCurve forward = wheel.forwardFriction;
+                forward.stiffness = 1.15f * upgradeGrip * wetGrip;
+                wheel.forwardFriction = forward;
+
+                WheelFrictionCurve sideways = wheel.sidewaysFriction;
+                float baseGrip = handbrakeInput && i >= 2 ? 0.58f : 1.2f;
+                sideways.stiffness = baseGrip * upgradeGrip * wetGrip;
+                wheel.sidewaysFriction = sideways;
             }
         }
 
