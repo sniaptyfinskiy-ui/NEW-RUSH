@@ -75,7 +75,7 @@ namespace NeonRush.Systems
                 wheel.sidewaysFriction = sideways;
             }
 
-            Color paint = Paints[Mathf.Clamp(PaintIndex, 0, Paints.Length - 1)];
+            Color paint = PaintIndex < 0 ? profile.Paint : Paints[Mathf.Clamp(PaintIndex, 0, Paints.Length - 1)];
             Shader shader = Shader.Find("Universal Render Pipeline/Lit");
             if (shader == null) shader = Shader.Find("Standard");
             Material paintMaterial = new Material(shader);
