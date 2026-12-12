@@ -4,6 +4,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using NeonRush.Core;
 
 namespace NeonRush.Editor
@@ -20,9 +22,12 @@ namespace NeonRush.Editor
         public static void EnsureProject()
         {
             Directory.CreateDirectory("Assets/Scenes");
+            Directory.CreateDirectory("Assets/Settings");
+            EnsureUrpAsset();
             PlayerSettings.companyName = "NEON RUSH Studio";
             PlayerSettings.productName = "NEON RUSH";
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft;
+            PlayerSettings.colorSpace = ColorSpace.Linear;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.neonrush.openworld");
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
@@ -43,6 +48,21 @@ namespace NeonRush.Editor
             };
             AssetDatabase.SaveAssets();
             Debug.Log("NEON RUSH project setup completed. Build target: Android ARM64.");
+        }
+
+        private static void EnsureUrpAsset()
+        {
+            const string pipelinePath = "Assets/Settings/NEON_RUSH_URP.asset";
+            UniversalRenderPipelineAsset pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            if (pipeline == null)
+            {
+                pipeline = UniversalRenderPipelineAsset.Create();
+                AssetDatabase.CreateAsset(pipeline, pipelinePath);
+                AssetDatabase.SaveAssets();
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            EditorUtility.SetDirty(pipeline);
         }
     }
 }
